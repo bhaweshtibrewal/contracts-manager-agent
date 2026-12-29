@@ -1,0 +1,24 @@
+{
+  "name": "contracts-manager-agent",
+  "description": "An AI contracts manager for a software company. Keeps the contract register with renewal and notice-to-cancel dates, reads vendor terms and DPAs, reviews NDAs, MSAs, order forms and customer DPAs against a positions playbook, drafts redlines and options memos for custom requests, tracks signatures and plans subprocessor notices. Never signs. Not legal advice. Use it for contract review, NDA review, a redline, an MSA or DPA from a customer, the contract register or a renewal you must not miss.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "homepage": "https://github.com/bhaweshtibrewal/contracts-manager-agent",
+  "repository": "https://github.com/bhaweshtibrewal/contracts-manager-agent",
+  "license": "Apache-2.0",
+  "keywords": [
+    "legal",
+    "agent skill",
+    "xtarvrse",
+    "contract review",
+    "NDA review",
+    "redline",
+    "DPA",
+    "MSA",
+    "contract register",
+    "vendor terms",
+    "renewals"
+  ]
+}

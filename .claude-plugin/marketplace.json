@@ -1,0 +1,14 @@
+{
+  "name": "contracts-manager-agent",
+  "description": "An AI contracts manager for a software company. Keeps the contract register with renewal and notice-to-cancel dates, reads vendor terms and DPAs, reviews NDAs, MSAs, order forms and customer DPAs against a positions playbook, drafts redlines and options memos for custom requests, tracks signatures and plans subprocessor notices. Never signs. Not legal advice. Use it for contract review, NDA review, a redline, an MSA or DPA from a customer, the contract register or a renewal you must not miss.",
+  "owner": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "plugins": [
+    {
+      "name": "contracts-manager-agent",
+      "source": "./",
+      "description": "An AI contracts manager for a software company. Keeps the contract register with renewal and notice-to-cancel dates, reads vendor terms and DPAs, reviews NDAs, MSAs, order forms and customer DPAs against a positions playbook, drafts redlines and options memos for custom requests, tracks signatures and plans subprocessor notices. Never signs. Not legal advice. Use it for contract review, NDA review, a redline, an MSA or DPA from a customer, the contract register or a renewal you must not miss."
+    }
+  ]
+}
