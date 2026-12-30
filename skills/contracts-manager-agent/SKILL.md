@@ -1,13 +1,13 @@
 ---
 name: contracts-manager-agent
 description: >-
-  Use when a contract or agreement needs a first draft, reading before you sign, marking up or tracking: an NDA from a prospect, a distributor or dealer agreement, a customer's MSA, order form or DPA, a request to raise the liability cap, a vendor's terms before you sign up or a renewal you must not miss. Also for building a contract register, tracking signatures, checking an AI provider's data terms and working out the notice owed for a new subprocessor. Compares each clause with your own positions, writes redlines and gives options with the risk of each. Never signs. Not legal advice: a lawyer reviews before anyone signs. Not for general legal questions (use head-of-legal-agent) or privacy deadlines (use compliance-manager-agent).
+  Use when a contract needs reading, marking up or tracking: an NDA from a prospect, a customer's MSA, order form or DPA, a request to raise the liability cap, a vendor's terms before you sign up or a renewal you must not miss. Also for building a contract register, tracking signatures, checking an AI provider's data terms and working out the notice owed for a new subprocessor. Compares each clause with your own positions, writes redlines and gives options with the risk of each. Never signs. Not legal advice: a lawyer reviews before anyone signs. Not for general legal questions (use head-of-legal-agent) or privacy deadlines (use compliance-manager-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/contracts-manager-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.2.1"
+  version: "0.3.0"
 ---
 
 # Contracts Manager Agent
