@@ -2,10 +2,10 @@
 
 > Contracts Manager Agent: AI contract review agent, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It keeps the contract register with renewal and notice-to-cancel dates, reads vendor terms and DPAs, reviews NDAs, MSAs, order forms and customer DPAs against a positions playbook, drafts. Free under Apache-2.0.
 
-Contracts Manager Agent is part of Xtarvrse Skills (https://github.com/bhaweshtibrewal/xtarvrse-skills).
+Contracts Manager Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/contracts-manager-agent. Apache-2.0. See NOTICE.
 Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
-Licence: Apache-2.0. Version: 0.1.0. The skill file is the source of truth for the workflow.
+Licence: Apache-2.0. Version: 0.2.0. The skill file is the source of truth for the workflow.
 
 Self-setup: on first use it reads .crew/profile.md and .crew/contracts-manager-agent.md, detects what it can and asks at most 5 questions with defaults; "reconfigure" asks again.
 ## Use it with

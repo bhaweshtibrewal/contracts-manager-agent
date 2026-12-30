@@ -1,25 +1,80 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner-light.png" alt="Contracts Manager Agent: A dated contract register and redline notes, drafts only. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
+  <img src="assets/header-light.png" alt="Contracts Manager Agent: A dated contract register and redline notes, drafts only. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Contracts Manager Agent: AI contract review agent
 
-[![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3B82F6?style=flat-square)](LICENSE) [![version: 0.1.0](https://img.shields.io/badge/version-0.1.0-8B5CF6?style=flat-square)](CHANGELOG.md) [![Checks](https://img.shields.io/github/actions/workflow/status/bhaweshtibrewal/contracts-manager-agent/check.yml?style=flat-square&label=checks)](https://github.com/bhaweshtibrewal/contracts-manager-agent/actions/workflows/check.yml) [![GitHub stars](https://img.shields.io/github/stars/bhaweshtibrewal/contracts-manager-agent?style=flat-square&logo=github&color=E8B25B)](https://github.com/bhaweshtibrewal/contracts-manager-agent/stargazers) [![Last commit](https://img.shields.io/github/last-commit/bhaweshtibrewal/contracts-manager-agent?style=flat-square&color=10B981)](https://github.com/bhaweshtibrewal/contracts-manager-agent/commits/main) [![format: Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-F97316?style=flat-square)](skills/contracts-manager-agent/SKILL.md)
+<h3>The contracts manager that shows you the risk before you agree to a clause.</h3>
 
-**Works with**
+Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=claude&logoColor=white) ![ChatGPT](https://img.shields.io/badge/ChatGPT-10A37F?style=flat-square&logo=openai&logoColor=white) ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white) ![Codex](https://img.shields.io/badge/Codex-111111?style=flat-square&logo=openai&logoColor=white) ![Cursor](https://img.shields.io/badge/Cursor-000000?style=flat-square&logo=cursor&logoColor=white) ![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-24292F?style=flat-square&logo=githubcopilot&logoColor=white)
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.2.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/contracts-manager-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
-[Install](#quick-install) · [MCP](#use-it-over-mcp) · [What it does](#what-it-does) · [First run](#first-run) · [Use it with](#use-it-with) · [Examples](#example-prompts) · [When to use it](#when-to-use-it) · [All crew members](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [Connect with Bhawesh](#about-the-maker)
+<h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">All 115 AI agents</a></h3>
+
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the worked example: a prospect asks for five times the liability cap, then the options with the risk of each." width="100%"></picture></p>
 
 </div>
 
 **Contracts Manager Agent** is a free, open-source AI agent skill. It keeps a dated contract register, extracts vendor terms, writes redline notes and frames custom asks as options. Drafts only, not legal advice. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+## What it does
+
+<h3>It knows where you stand</h3>
+
+<img align="right" src="assets/row-1.svg" alt="It knows where you stand: quoted from the worked example" width="470">
+
+Each clause is checked against your standard and your fallback. Anything outside both comes to you.
+
+<br clear="all">
+
+<h3>Vendor terms, read for what can hurt</h3>
+
+<img align="right" src="assets/row-2.svg" alt="Vendor terms, read for what can hurt: quoted from the worked example" width="470">
+
+It flags the gaps between what a vendor promises you and what you promise your customers.
+
+<br clear="all">
+
+<h3>The cancel date, not only the renewal</h3>
+
+<img align="right" src="assets/row-3.svg" alt="The cancel date, not only the renewal: quoted from the worked example" width="470">
+
+Each agreement gets its last day to cancel and a reminder 30 days before that.
+
+<br clear="all">
+
+<h3>Every decision is remembered</h3>
+
+<img align="right" src="assets/row-4.svg" alt="Every decision is remembered: quoted from the worked example" width="470">
+
+The next time someone asks for the same thing, the last answer is on file.
+
+<br clear="all">
+
+**What it won't do:** general legal questions (use the [Head of Legal Agent](https://github.com/bhaweshtibrewal/head-of-legal-agent)) or privacy deadlines (use the [Compliance Manager Agent](https://github.com/bhaweshtibrewal/compliance-manager-agent)).
+
+<details>
+<summary><b>Everything it does, in full</b></summary>
+
+The Contracts Manager agent keeps every agreement tracked, read closely and ready for a human decision. Not legal
+advice. It never signs.
+
+1. **Contract register.** Offered documents, in-product agreements and vendor terms, dated row by row, with renewal
+   and notice-to-cancel dates and a 30-day reminder.
+2. **Positions playbook.** Standard, fallback and decision-maker positions for the clauses that come up most.
+3. **Customer paper.** Checklists for MSAs, order forms and customer DPAs, each issue tied to the playbook.
+4. **Vendor terms.** One extract per vendor or programme, quoted with links and dates.
+5. **Redlines and options.** One redline note per clause and options memos for custom requests.
+6. **Signature tracker.** Sent, signed, countersigned by a named human and filed.
+7. **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/contracts-manager-agent.md`, detects what it can and asks at most 5 questions with defaults (never a secret, never over your edits).
+
+A worked invented liability-cap request ships in `references/worked-example.md`.
+
+</details>
 
 ## Quick install
 
@@ -45,21 +100,8 @@ claude mcp add crew -- npx -y bhaweshtibrewal-crew
 
 Setup lines for other clients are in the [MCP server README](https://github.com/bhaweshtibrewal/bhaweshtibrewal-crew#readme).
 
-## What it does
-
-The Contracts Manager agent keeps every agreement tracked, read closely and ready for a human decision. Not legal
-advice. It never signs.
-
-1. **Contract register.** Offered documents, in-product agreements and vendor terms, dated row by row, with renewal
-   and notice-to-cancel dates and a 30-day reminder.
-2. **Positions playbook.** Standard, fallback and decision-maker positions for the clauses that come up most.
-3. **Customer paper.** Checklists for MSAs, order forms and customer DPAs, each issue tied to the playbook.
-4. **Vendor terms.** One extract per vendor or programme, quoted with links and dates.
-5. **Redlines and options.** One redline note per clause and options memos for custom requests.
-6. **Signature tracker.** Sent, signed, countersigned by a named human and filed.
-7. **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/contracts-manager-agent.md`, detects what it can and asks at most 5 questions with defaults (never a secret, never over your edits).
-
-A worked invented liability-cap request ships in `references/worked-example.md`.
+<details>
+<summary><b>First run, how it works and the rules it follows</b></summary>
 
 ## First run
 
@@ -68,6 +110,29 @@ Install it and ask for a task. The first time, it looks for `.crew/profile.md` (
 5 short questions with a default for each and shows what it will save before saving it. Say "skip" to use the
 defaults and get the task done now, or "reconfigure" later to change the answers. It never stores a secret (only the
 name of an environment variable) and never overwrites a line you edited.
+
+## How it works
+
+1. The skill is one folder: `skills/contracts-manager-agent/SKILL.md` plus 7 reference files that load only when a step needs them.
+2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
+3. It follows the written workflow step by step and asks only for what is missing.
+4. The skill is plain Markdown: no binary, no background process and no account.
+
+## Rules it follows
+
+From `SKILL.md`, word for word:
+
+- Work in short, plain sentences.
+- Read the real document on the day: the live page, the signed copy or the vendor's current terms. Quote it with a link and a date.
+- Name each party by the exact legal entity its own documents use. Brand names are not parties.
+- Every term you draft traces to a source: current text, a recorded decision or the other side's paper.
+- Never sign, click accept or promise a term. Never tell a customer "yes" to a term. Prepare it for a human.
+- Never put keys, passwords or bank details in a contract file.
+
+</details>
+
+<details>
+<summary><b>When to use it and example prompts</b></summary>
 
 ## When to use it
 
@@ -91,23 +156,10 @@ Build our contract register with renewal and notice-to-cancel dates for every ve
 We are adding a new subprocessor. What notice do we owe customers?
 ```
 
-## How it works
+</details>
 
-1. The skill is one folder: `skills/contracts-manager-agent/SKILL.md` plus 7 reference files that load only when a step needs them.
-2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
-3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown: no binary, no background process and no account.
-
-## Rules it follows
-
-From `SKILL.md`, word for word:
-
-- Work in short, plain sentences.
-- Read the real document on the day: the live page, the signed copy or the vendor's current terms. Quote it with a link and a date.
-- Name each party by the exact legal entity its own documents use. Brand names are not parties.
-- Every term you draft traces to a source: current text, a recorded decision or the other side's paper.
-- Never sign, click accept or promise a term. Never tell a customer "yes" to a term. Prepare it for a human.
-- Never put keys, passwords or bank details in a contract file.
+<details>
+<summary><b>Use it with Claude, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents</b></summary>
 
 ## Use it with
 
@@ -115,7 +167,7 @@ Contracts Manager Agent is one folder in the open Agent Skills format (`skills/c
 
 | Where | How to add it | Docs |
 |---|---|---|
-| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/xtarvrse-skills` then `/plugin install contracts-manager-agent@xtarvrse-skills` or copy `skills/contracts-manager-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
+| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/ai-agents` then `/plugin install contracts-manager-agent@bhaweshtibrewal` or copy `skills/contracts-manager-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
 | Claude apps (web, desktop, mobile) | Zip `skills/contracts-manager-agent/` and upload it as a skill, with code execution on | [Using skills](https://support.claude.com/en/articles/12512180-using-skills-in-claude) |
 | Claude API | Upload the folder with the Skills API (`/v1/skills`) | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) |
 | ChatGPT (Business, Enterprise, Healthcare and Edu) | Skills, then Add, then Upload from your computer | [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) |
@@ -136,15 +188,20 @@ git clone https://github.com/bhaweshtibrewal/contracts-manager-agent
 mkdir -p ~/.agents/skills && cp -R contracts-manager-agent/skills/contracts-manager-agent ~/.agents/skills/
 ```
 
+</details>
+
+<details>
+<summary><b>FAQ</b></summary>
+
 ## FAQ
 
 ### What is Contracts Manager Agent?
 
-Contracts Manager Agent is a free, open-source AI agent skill published as part of Xtarvrse Skills. It keeps a dated contract register, extracts vendor terms, writes redline notes and frames custom asks as options. Drafts only, not legal advice.
+Contracts Manager Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It keeps a dated contract register, extracts vendor terms, writes redline notes and frames custom asks as options. Drafts only, not legal advice.
 
 ### Is Contracts Manager Agent a Claude skill?
 
-Yes. Contracts Manager Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the Xtarvrse marketplace.
+Yes. Contracts Manager Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the crew marketplace.
 
 ### Does Contracts Manager Agent work with ChatGPT and Gemini?
 
@@ -166,13 +223,18 @@ Run `npx skills add bhaweshtibrewal/contracts-manager-agent`. The other routes a
 
 Yes. It is licensed under Apache-2.0, so it can be used, changed and shared, in commercial work too.
 
+</details>
+
+<details>
+<summary><b>Every install route</b></summary>
+
 ## Install
 
-### 1. From the Xtarvrse marketplace (all skills)
+### 1. From the crew marketplace (all agents)
 
 ```text
-/plugin marketplace add bhaweshtibrewal/xtarvrse-skills
-/plugin install contracts-manager-agent@xtarvrse-skills
+/plugin marketplace add bhaweshtibrewal/ai-agents
+/plugin install contracts-manager-agent@bhaweshtibrewal
 ```
 
 ### 2. From this repo alone
@@ -204,6 +266,11 @@ tool is under [Use it with](#use-it-with). An agent that does not load skills ca
 
 Installer commands change between versions. If one fails, check it against your tool's docs.
 
+</details>
+
+<details>
+<summary><b>Repo layout and checks</b></summary>
+
 ## Repo layout
 
 ```text
@@ -215,7 +282,7 @@ tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/marketplace.json   single-plugin marketplace
 .github/workflows/check.yml       CI: lint, skill format check, gitleaks
 CHANGELOG.md                      release notes
-assets/                           banner and social preview images
+assets/                           header, demo and social preview images
 llms.txt                          a short map of this repo for coding agents
 CITATION.cff                      how to cite this repo
 .github/repo-meta.json            GitHub description and topics
@@ -232,6 +299,8 @@ pip install skills-ref && agentskills validate skills/contracts-manager-agent   
 
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
+
+</details>
 
 ## About the maker
 
@@ -251,4 +320,4 @@ Apache License 2.0. See `LICENSE` and `NOTICE`. To cite this repo, use `CITATION
 
 Contracts Manager Agent, Copyright 2026 Bhawesh Tibrewal.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/ai-agents) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)

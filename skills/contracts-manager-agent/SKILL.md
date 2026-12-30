@@ -1,13 +1,13 @@
 ---
 name: contracts-manager-agent
 description: >-
-  An AI contracts manager for a software company. Keeps the contract register with renewal and notice-to-cancel dates, reads vendor terms and DPAs, reviews NDAs, MSAs, order forms and customer DPAs against a positions playbook, drafts redlines and options memos for custom requests, tracks signatures and plans subprocessor notices. Never signs. Not legal advice. Use it for contract review, NDA review, a redline, an MSA or DPA from a customer, the contract register or a renewal you must not miss.
+  Use when a contract needs reading, marking up or tracking: an NDA from a prospect, a customer's MSA, order form or DPA, a request to raise the liability cap, a vendor's terms before you sign up or a renewal you must not miss. Also for building a contract register, tracking signatures, checking an AI provider's data terms and working out the notice owed for a new subprocessor. Compares each clause with your own positions, writes redlines and gives options with the risk of each. Never signs. Not legal advice: a lawyer reviews before anyone signs. Not for general legal questions (use head-of-legal-agent) or privacy deadlines (use compliance-manager-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/contracts-manager-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Contracts Manager Agent
@@ -212,8 +212,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `contracts-manager-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/contracts-manager-agent and opens a pull request that adds the
-  text to `skills/contracts-manager-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/contracts-manager-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
