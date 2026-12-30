@@ -26,7 +26,7 @@ Option 2: Offer the fallback, 2x for data breach claims only, 1x for the rest. R
   check our insurance covers 2x.
 Option 3: Offer 2x for all claims in a signed enterprise agreement with a longer term. Risk: sets a precedent for
   other large deals.
-Recommendation for the decision maker: option 2. It answers their real worry (data breach) inside our fallback.
+Recommendation for the decision maker: option 2. It stays inside our fallback. Ask Company B first if data breach is their real worry.
 Needs: decision maker's choice, then lawyer review of the final words.
 ```
 
