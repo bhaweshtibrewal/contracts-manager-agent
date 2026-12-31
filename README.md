@@ -19,23 +19,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Contracts Manager Agent** is a free, open-source AI agent skill. It keeps a dated contract register, extracts vendor terms, writes redline notes and frames custom asks as options. Drafts only, not legal advice. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
-
-**"Please sign by Friday." What do you change?** Fifteen clauses come with a starting position for a small software seller, what is usual (with
-the source), a fallback and the words to send. A small script reads their contract first:
-
-```text
-$ python3 scripts/clause_check.py scripts/sample/customer-contract.txt --ends 2027-03-31
-  No limit (row 1 of the playbook), line 25
-    "Supplier's liability for breach of sections 6, 7 and 8 is unlimited."
-  Your product becomes theirs (row 9 of the playbook), line 15
-    "All software, reports and changes made for Customer under this agreement are work made for hire and belong to Customer."
-  NOT FOUND, look yourself: 1. Liability cap, 7. Price changes, 8. Service levels
-LAST DAY TO CANCEL  30 Jan 2027 (60 days before 31 Mar 2027, line 9)
-```
-
-Shortened, from an invented contract. It reads .txt, .md and .docx on your own computer. It knows words and not meaning. It does not read
-scans. Not legal advice: a lawyer reads the changes. Run it inside `skills/contracts-manager-agent/`.
+**Contracts Manager Agent** is a free, open-source AI agent skill. It finds the passages to stop at in a contract, gives a position, the words to send and a fallback for fifteen clauses and keeps a dated register with the last day to cancel. Drafts only, not legal advice. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
 
@@ -90,6 +74,11 @@ The Contracts Manager agent reads, marks up and tracks contracts. It never signs
 The last word on each change belongs to the owner and a lawyer.
 
 </details>
+
+## What the script does not do
+
+`clause_check.py` reads .txt, .md and .docx on your own computer. It knows words and not meaning. It does not read scans. Not legal
+advice: a lawyer reads the changes.
 
 ## Quick install
 
