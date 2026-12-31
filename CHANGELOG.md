@@ -2,9 +2,10 @@
 
 All notable changes to Contracts manager are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.9.0
 
 - Changed: when a contract is fair, the first line says that you can sign it, with one thing to watch at most and no mail with demands.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
 
 ## v0.8.0
 
