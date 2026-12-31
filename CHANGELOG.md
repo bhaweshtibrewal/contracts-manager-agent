@@ -2,6 +2,10 @@
 
 All notable changes to Contracts manager are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+- Fixed: `clause_check.py` gave a wrong last day to cancel when a term is written as "twenty-four (24) months". Lengths with a hyphen are read now, also for payment days and notice hours.
+
 ## v0.5.0
 
 - New: `references/positions-playbook.md` is filled. 15 clauses with a starting position for a small software seller, what is usual with

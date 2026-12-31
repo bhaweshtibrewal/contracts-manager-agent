@@ -63,6 +63,8 @@ def test_the_length_of_the_term_is_not_the_notice():
             ("This agreement renews for successive 12 month periods unless either party gives 60 days written notice.", "1 Nov 2026"),
             ("It renews automatically for twelve (12) months unless cancelled with not less than three (3) months' notice.", "30 Sep 2026"),
             ("It shall renew for additional one-year terms of 12 months. A notice period of 30 days applies to non-renewal.", "1 Dec 2026"),
+            ("It has an initial term of twenty-four (24) months and renews for further periods of twenty-four (24) months unless "
+             "a party gives ninety (90) days notice.", "2 Oct 2026"),
             ("After an initial 24-month term it renews. Either side may cancel by notice at least four weeks before.", "3 Dec 2026")):
         out = run(words + FILL, "--ends", "2026-12-31")[1]
         assert f"LAST DAY TO CANCEL  {want}" in out and "NOT CLEAR" not in out, out
