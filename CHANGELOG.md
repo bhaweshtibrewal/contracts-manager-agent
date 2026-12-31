@@ -2,6 +2,11 @@
 
 All notable changes to Contracts manager are listed here. Versions follow semantic versioning.
 
+## v0.9.1
+
+- The page has a new title: "Contracts Manager: know what you sign before you sign it". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+
 ## v0.9.0
 
 - Changed: when a contract is fair, the first line says that you can sign it, with one thing to watch at most and no mail with demands.

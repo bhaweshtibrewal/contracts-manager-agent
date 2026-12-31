@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/contracts-manager-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.9.0"
+  version: "0.9.1"
 ---
 
 # Contracts Manager Agent
