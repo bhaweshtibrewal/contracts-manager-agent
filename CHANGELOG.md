@@ -4,6 +4,7 @@ All notable changes to Contracts manager are listed here. Versions follow semant
 
 ## Unreleased
 
+- Fixed: `scripts/check_draft.py` held the limit of one numbered field against another one ("Field 7" against "Field 8").
 - New: `clause_check.py` names a clause by which nobody answers for loss, theft or damage of your goods. Lost profit and indirect loss, which both sides often leave out, are not meant.
 - New: it knows goods on commission or consignment and asks five questions: who sets the price, commission on which price, who pays for loss, when you are paid, who pays the way back. Row O of `references/positions-playbook.md` has the position.
 - Changed: the way past a deadline never rests on a price or term that the answer has just called bad.
