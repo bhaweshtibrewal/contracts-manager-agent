@@ -2,7 +2,7 @@
 
 All notable changes to Contracts manager are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.6.0
 
 - New: `clause_check.py` reads supply, distribution and agency contracts and says who a passage hurts: "Bad for the supplier" or "Bad for the buyer". It names a closed own shop or market, targets with no duty to buy, sub-dealers without asking, money taken off each invoice, set-off of any claim, goods that come back at the full price, the brand or the recipes in the other side's hands, a price held for more than a year and a renewal for years at a time.
 - New: it sets side by side that one side may leave at any time and the other only for a reason. When both may leave, it says nothing any more.
@@ -28,6 +28,8 @@ All notable changes to Contracts manager are listed here. Versions follow semant
 - Changed: the answer starts with sign, not yet or no, then what can end the company. The mail to the other side is half a page.
 - Changed: `SKILL.md` is much shorter. There is no set-up any more. Company facts are read from `COMPANY.md`, settings of this agent from `.crew/`. Your old `.crew/profile.md` still counts.
 - Changed: the worked example is as short as the answer should be.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
+- `tools/check_repo.py` is the crew's current copy.
 
 ## v0.5.1
 
