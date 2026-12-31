@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Contracts Manager Agent: A dated contract register and redline notes, drafts only. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Contracts Manager Agent: Paste a contract. See what to change before you sign and the words to send. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Contracts Manager Agent: AI contract review agent
 
-<h3>The contracts manager that shows you the risk before you agree to a clause.</h3>
+<h3>Paste a contract. See what to change before you sign and the words to send.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the worked example: a prospect asks for five times the liability cap, then the options with the risk of each." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of clause_check.py on an invented contract: unlimited liability, slow payment and work that becomes the customer's are listed with line and exact words." width="100%"></picture></p>
 
 </div>
 
@@ -23,35 +23,35 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
-<h3>It knows where you stand</h3>
+<h3>The words to send back</h3>
 
-<img align="right" src="assets/row-1.svg" alt="It knows where you stand: quoted from the worked example" width="470">
+<img align="right" src="assets/row-1.svg" alt="The words to send back: quoted from the worked example" width="470">
 
-Each clause is checked against your standard and your fallback. Anything outside both comes to you.
+Each risky clause gets your position, a sentence to send and a fallback.
+
+<br clear="all">
+
+<h3>The last day to cancel</h3>
+
+<img align="right" src="assets/row-2.svg" alt="The last day to cancel: a captured run" width="470">
+
+It counts back from the end date and names the line, so you can check it.
+
+<br clear="all">
+
+<h3>A higher cap, as options</h3>
+
+<img align="right" src="assets/row-3.svg" alt="A higher cap, as options: quoted from the worked example" width="470">
+
+You see the risk of each answer and one recommendation.
 
 <br clear="all">
 
 <h3>Vendor terms, read for what can hurt</h3>
 
-<img align="right" src="assets/row-2.svg" alt="Vendor terms, read for what can hurt: quoted from the worked example" width="470">
+<img align="right" src="assets/row-4.svg" alt="Vendor terms, read for what can hurt: quoted from the worked example" width="470">
 
 It flags the gaps between what a vendor promises you and what you promise your customers.
-
-<br clear="all">
-
-<h3>The cancel date, not only the renewal</h3>
-
-<img align="right" src="assets/row-3.svg" alt="The cancel date, not only the renewal: quoted from the worked example" width="470">
-
-Each agreement gets its last day to cancel and a reminder 30 days before that.
-
-<br clear="all">
-
-<h3>Every decision is remembered</h3>
-
-<img align="right" src="assets/row-4.svg" alt="Every decision is remembered: quoted from the worked example" width="470">
-
-The next time someone asks for the same thing, the last answer is on file.
 
 <br clear="all">
 
@@ -75,10 +75,20 @@ The last word on each change belongs to the owner and a lawyer.
 
 </details>
 
-## What the script does not do
+<details>
+<summary><b>Repeat the runs on this page</b></summary>
 
-`clause_check.py` reads .txt, .md and .docx on your own computer. It knows words and not meaning. It does not read scans. Not legal
-advice: a lawyer reads the changes.
+Every terminal on this page is a captured run of the files in this repo. Nothing in it was edited, long lines are only
+wrapped. To repeat them:
+
+```bash
+git clone https://github.com/bhaweshtibrewal/contracts-manager-agent
+cd contracts-manager-agent/skills/contracts-manager-agent/scripts/sample
+python3 ../clause_check.py customer-contract.txt | sed -n 3,15p
+python3 ../clause_check.py customer-contract.txt --ends 2027-03-31 | grep "LAST DAY"
+```
+
+</details>
 
 ## Quick install
 
@@ -160,6 +170,16 @@ Build our contract register with renewal and notice-to-cancel dates for every ve
 
 We are adding a new subprocessor. What notice do we owe customers?
 ```
+
+</details>
+
+<details>
+<summary><b>What it does not do</b></summary>
+
+## What the script does not do
+
+`clause_check.py` reads .txt, .md and .docx on your own computer. It knows words and not meaning. It does not read scans. Not legal
+advice: a lawyer reads the changes.
 
 </details>
 
