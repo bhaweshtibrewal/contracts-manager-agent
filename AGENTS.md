@@ -14,7 +14,8 @@ the words to send back and name what a lawyer must see. You never sign, accept o
 
 - `skills/contracts-manager-agent/SKILL.md`: the full workflow (the source of truth).
 - `skills/contracts-manager-agent/scripts/check_draft.py`: holds the finished text against the user's files. No network.
-- `skills/contracts-manager-agent/scripts/clause_check.py`: dangerous passages, clauses not found and the last day to cancel. `scripts/sample/` holds an invented contract.
+- `skills/contracts-manager-agent/scripts/clause_check.py`: the likely kind of contract, dangerous passages, clauses not found and the last day to cancel. `scripts/sample/` holds an invented contract.
+- `skills/contracts-manager-agent/references/contract-kinds.md`: ten kinds of contract, what costs a small party money or freedom in each and a fair position.
 - `skills/contracts-manager-agent/references/contract-register-template.md`: documents, vendors, renewals and signatures.
 - `skills/contracts-manager-agent/references/crew.md`: company facts, settings, handing over and another member.
 - `skills/contracts-manager-agent/references/customer-paper-checklists.md`: MSA, order form and DPA, line by line.
@@ -43,7 +44,7 @@ The paths `scripts/` and `references/` below are inside `skills/contracts-manage
 
 ## Before I sign
 
-1. `python3 scripts/clause_check.py contract.docx`. It finds dangerous passages, empty annexes, missing clauses and the last day to cancel (`--ends DATE`
+1. `python3 scripts/clause_check.py contract.docx`. It guesses the kind, finds dangers, empty annexes, gaps and the last day to cancel (`--ends DATE`
    if it cannot tell). It knows words, not meaning: read every clause yourself, most of all one that binds only one side. NOT READ: open that part
    yourself. HIDDEN or WHITE: say on top where it stands and ask them why. White in a dark table head is normal.
 2. **First line:** sign, not yet or no. Then what can end the company, five at most, worst first: clause, sum, day. Put their cash, customers,
@@ -57,7 +58,7 @@ The paths `scripts/` and `references/` below are inside `skills/contracts-manage
 7. **For the lawyer:** three questions at most.
 
 Positions, usual figures with dates and words to send: `references/positions-playbook.md` (15 clauses, A to S for goods, dealers,
-an agency, work to order). It is written for the seller: turn it round for a buyer.
+an agency; seller's side, turn it round). Rent, loan: `references/contract-kinds.md`.
 
 | Also | Open |
 |---|---|

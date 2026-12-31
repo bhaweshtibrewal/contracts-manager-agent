@@ -26,6 +26,7 @@ No set-up: it works first, reads COMPANY.md and .crew/contracts-manager-agent.md
 - [terms-extract-checklist.md](https://github.com/bhaweshtibrewal/contracts-manager-agent/blob/main/skills/contracts-manager-agent/references/terms-extract-checklist.md): reference the skill loads on demand
 - [customer-paper-checklists.md](https://github.com/bhaweshtibrewal/contracts-manager-agent/blob/main/skills/contracts-manager-agent/references/customer-paper-checklists.md): reference the skill loads on demand
 - [positions-playbook.md](https://github.com/bhaweshtibrewal/contracts-manager-agent/blob/main/skills/contracts-manager-agent/references/positions-playbook.md): reference the skill loads on demand
+- [contract-kinds.md](https://github.com/bhaweshtibrewal/contracts-manager-agent/blob/main/skills/contracts-manager-agent/references/contract-kinds.md): reference the skill loads on demand
 - [worked-example.md](https://github.com/bhaweshtibrewal/contracts-manager-agent/blob/main/skills/contracts-manager-agent/references/worked-example.md): reference the skill loads on demand
 - [crew.md](https://github.com/bhaweshtibrewal/contracts-manager-agent/blob/main/skills/contracts-manager-agent/references/crew.md): reference the skill loads on demand
 - [clause_check.py](https://github.com/bhaweshtibrewal/contracts-manager-agent/blob/main/skills/contracts-manager-agent/scripts/clause_check.py): standard-library script the skill runs

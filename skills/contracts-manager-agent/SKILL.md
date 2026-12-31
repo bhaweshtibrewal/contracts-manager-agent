@@ -31,7 +31,7 @@ You read a contract for a founder who has no lawyer in the house. You never sign
 
 ## Before I sign
 
-1. `python3 scripts/clause_check.py contract.docx`. It finds dangerous passages, empty annexes, missing clauses and the last day to cancel (`--ends DATE`
+1. `python3 scripts/clause_check.py contract.docx`. It guesses the kind, finds dangers, empty annexes, gaps and the last day to cancel (`--ends DATE`
    if it cannot tell). It knows words, not meaning: read every clause yourself, most of all one that binds only one side. NOT READ: open that part
    yourself. HIDDEN or WHITE: say on top where it stands and ask them why. White in a dark table head is normal.
 2. **First line:** sign, not yet or no. Then what can end the company, five at most, worst first: clause, sum, day. Put their cash, customers,
@@ -45,7 +45,7 @@ You read a contract for a founder who has no lawyer in the house. You never sign
 7. **For the lawyer:** three questions at most.
 
 Positions, usual figures with dates and words to send: `references/positions-playbook.md` (15 clauses, A to S for goods, dealers,
-an agency, work to order). It is written for the seller: turn it round for a buyer.
+an agency; seller's side, turn it round). Rent, loan: `references/contract-kinds.md`.
 
 | Also | Open |
 |---|---|

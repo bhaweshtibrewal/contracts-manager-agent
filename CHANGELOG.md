@@ -2,6 +2,15 @@
 
 All notable changes to Contracts manager are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- New: `clause_check.py` guesses what kind of contract it reads and says on which words the guess rests: rent, a pitch or stall, work to order, creator and event deals, loan or advance, equipment hire, a subscription, partners, NDA or platform terms. When it finds no kind, it says so.
+- New: `references/contract-kinds.md` lists for each kind what costs a small party money or freedom, who is hurt and a fair position.
+- New: ten dangers are looked for in every contract: notice of very different length, a fee although nothing is delivered or used, a ban on working elsewhere, calling it off and paying nothing, a deposit with no day or no reason, things or content that stay with the other side, a penalty per day with no upper end, changes by one side alone, a personal guarantee and silence that counts as a yes. The report names who is hurt where the text makes it clear.
+- New: each kind has dangers of its own, such as repairs of the roof in a lease, a loan that is due on demand or a platform that holds back your money. A fixed sum for each breach is named in every contract.
+- New: what such a contract usually says and this one does not is printed as a question to the other side. It is not counted as a danger.
+- Fixed: false alarms. 48 hours or more to report a data breach, a price change told 30 days before with the right to leave, "without penalty", the term of a loan or a secrecy duty and the share a platform or a pitch takes are not called dangerous any more.
+
 ## v0.6.0
 
 - New: `clause_check.py` reads supply, distribution and agency contracts and says who a passage hurts: "Bad for the supplier" or "Bad for the buyer". It names a closed own shop or market, targets with no duty to buy, sub-dealers without asking, money taken off each invoice, set-off of any claim, goods that come back at the full price, the brand or the recipes in the other side's hands, a price held for more than a year and a renewal for years at a time.

@@ -89,7 +89,7 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/contracts-manager-agent
 cd contracts-manager-agent/skills/contracts-manager-agent/scripts/sample
-python3 ../clause_check.py customer-contract.txt | sed -n 3,15p
+python3 ../clause_check.py customer-contract.txt | sed -n 4,16p
 python3 ../clause_check.py customer-contract.txt --ends 2027-03-31 | grep "LAST DAY"
 ```
 
@@ -182,7 +182,7 @@ We are adding a new subprocessor. What notice do we owe customers?
 reads the main text that the file names, footnotes, endnotes, page heads and text boxes. Every other part with words, pictures, comments and
 inserted files it names as NOT READ. Hidden, white and very small text is read and named, also when a style makes it so. If the main text is
 not clear, it stops. In supply, distribution and agency contracts it writes "Bad for the supplier" or "Bad for the buyer" beside a passage. It does
-not know which side you are. It does not read scans. Not legal advice: a lawyer reads the changes.
+not know which side you are. The kind of contract is a guess from its words, and a danger in odd words is missed. It does not read scans. Not legal advice: a lawyer reads the changes.
 
 </details>
 

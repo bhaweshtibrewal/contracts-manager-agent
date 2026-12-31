@@ -3,6 +3,9 @@
 
 It reads one contract (.txt, .md or .docx) and prints exact quotes with their line. It changes nothing. No network. It does not decide
 anything and it is not legal advice. In supply, distribution and agency contracts it says which side a passage hurts. It does not know which side you are.
+It guesses the kind of contract from its words and says from which: rent, a pitch or stall, work to order, creator and event deals, loan, hire,
+subscription, partners, NDA, platform. What costs a small party money or freedom in each stands in references/contract-kinds.md. What such a
+contract usually says and this one does not is printed as a question, not as a danger.
 
     python3 clause_check.py their-contract.docx
     python3 clause_check.py their-contract.txt --ends 2026-12-31     also counts back the last day to cancel. Without --ends it takes
@@ -64,7 +67,7 @@ DANGER = [
     ("Lowest price promise", r"\bmost[- ]favou?red\b|\bno less favou?rable\b.{0,60}\b(?:price|pricing|terms)\b|\b(?:another|other|any) (?:customer|client|buyer)s?\b.{0,30}\blower prices?\b", 7),
     ("One side decides alone", r"\b(?:sole|absolute) (?:and absolute )?discretion\b", 6),
     ("Terms that change alone", r"\b(?:may|can|reserves? the right to)\b.{0,30}\b(?:modify|change|amend|update)\b.{0,60}\b(?:at any time|without (?:prior )?notice)\b", 7),
-    ("Penalty", r"\bliquidated damages\b|\bpenalt(?:y|ies)\b", 1),
+    ("Penalty", r"\bliquidated damages\b|(?<!without )(?<!no )(?<!free of )\bpenalt(?:y|ies)\b", 1),
     ("Hiring ban", r"\bnon-?solicit\w*|\bshall not (?:hire|solicit)\b", 9),
     ("Breach notice in hours", r"\b(?:notif\w+|reports?|informs?|tells?|incident|breach)\b.{0,80}\bwithin (?:[\w-]+ \()?\d{1,2}\)? hours\b|\bwithin (?:[\w-]+ \()?\d{1,2}\)? hours\b.{0,60}\b(?:incident|breach)\b|\bimmediate(?:ly)?\b.{0,30}\bnotif\w+|\bnotif\w+\b.{0,40}\bimmediately\b", 10),
     ("Pays for everything", r"\bany and all (?:claims|losses|damages|liabilit\w+)\b", 3),
@@ -165,6 +168,148 @@ LEAVES = re.compile(rf"\b(?:(?P<s>{SELLS})|(?P<b>{BUYS})|(?P<all>(?:either|each|
 MUST_STAY = re.compile(rf"\b(?:(?P<s>{SELLS})|(?P<b>{BUYS})|(?P<all>neither party))\b.{{0,15}}\b(?:may|can|shall|cannot|has no right to)\b(?: not)?\b.{{0,15}}\b(?:end|terminate|cancel|leave)\b(?P<rest>.*)", re.I)
 FREELY = re.compile(r"\bat any time\b|\b(?:any|no|a) reason\b|\bwithout (?:cause|giving)\b|\bwhenever\b|\bat will\b|\bfor convenience\b|\bwith .{0,25}\b(?:days|weeks|months)'? (?:written |prior )?notice\b|\bdo(?:es)? (?:so|the same) too\b", re.I)
 FOR_A_REASON = re.compile(r"\bonly\b|\b(?:breach|insolven\w+|bankrupt\w*|good cause|important reason)\b", re.I)
+# The contracts a small founder signs besides these: ten kinds, each with its own list in references/contract-kinds.md. The kind is a guess from words.
+# kind: (how it is printed, words with their weight, who is small in it, who is strong)
+KINDS = {
+    "rent": ("rent of a shop, studio or desk", {r"leases?\b(?! of (?:the )?(?:machine|equipment|vehicle|car))": 2, r"landlord": 4, r"tenan(?:t|cy)": 4, r"rent": 2, r"premises": 2, r"occupier": 4, r"(?:shop|kitchen|retail|business|storage) unit|unit \d+": 2, r"rental of (?:a|an|the) (?:\w+ )?(?:room|unit|shop|studio|office|workshop|kitchen|store|hall)": 5, r"sublet\w*": 3, r"desk": 2, r"shared (?:studio|office|workshop)|co-?working": 4, r"(?:shop|office|studio|workshop|floor) (?:space|room)|room": 1, r"member": 1, r"keys": 1, r"lessor|lessee": 2, r"ground floor|first floor|square met(?:re|er)s": 2, r"moving out|moves? out": 1},
+             "tenant lessee member occupier licensee user", "landlord lessor owner studio licensor"),
+    "place": ("licence to use a place, a pitch or a stall", {r"pitch(?:es)?": 4, r"stalls?": 4, r"stallholder": 4, r"market (?:day|square|place|manager)s?|(?:street|food|farmers'?|craft|flea) market|at (?:a|the) market": 3, r"licen[cs]e (?:to (?:use|occupy)|for a (?:stall|pitch|place))": 4, r"trailer|kiosk|food truck|cart": 2, r"trader": 2, r"site fee|pitch fee|stand fee": 3, r"stand": 1, r"organi[sz]er": 1, r"permission to (?:park|trade|use)": 3, r"concession(?:aire)?": 4, r"snack bar|coffee bar|food stand|kiosk": 2, r"(?:use|hire|rental) of (?:a|the) (?:\w+ )?(?:hall|yard|court|field|garden|terrace|space|square|venue|stage)": 5, r"halls?|yard|terrace|venue": 2},
+              "trader stallholder concessionaire user operator licensee vendor exhibitor seller", "organiser organizer owner licensor landlord host council"),
+    "freelance": ("freelance work or work to order", {r"freelanc\w+": 5, r"contractor": 2, r"illustrator|designer|photographer|developer|translator|consultant|copywriter": 3, r"deliverables?": 2, r"service agreement|assignments?": 1, r"agency|retainer|commissioned": 2, r"artist|animator|editor|writer": 1, r"animation|illustrations?|footage|logo|website|texts?": 1, r"approv(?:al|ed|es)": 1, r"rounds? of (?:changes|corrections|revisions)": 2, r"drawings?|sketch(?:es)?": 1, r"project": 1, r"contract for work|work to order|commissioned work|statement of work": 4, r"fixed price": 2, r"invoice": 1, r"client": 1, r"hours worked": 2},
+                  "freelancer contractor illustrator designer photographer developer translator consultant copywriter artist animator writer editor maker studio supplier agency", "client customer company agency"),
+    "creator": ("creator, sponsor or event deal", {r"creator": 4, r"influencer|ambassador": 4, r"sponsor(?:ship|ed|s)?": 4, r"brand": 1, r"posts?": 1, r"videos?|reels?|stories": 2, r"channels?": 1, r"campaign": 2, r"followers|views": 2, r"artist|performer|band|trio|musician|speaker": 3, r"gig|concert|performance|sets? of \w+ minutes|stage": 2, r"organi[sz]er": 1, r"shoot": 1},
+                "creator influencer ambassador artist performer band speaker musician", "brand sponsor organiser organizer promoter client agency host company"),
+    "loan": ("loan or advance", {r"loans?": 4, r"lend(?:er|s)": 4, r"borrower": 4, r"interest": 1, r"pa(?:y|ys|id) back|repa(?:y|id|yment|yable)\w*": 1, r"advance of|the advance|advance against|cash advance": 3, r"principal sum|principal amount": 3, r"royalt(?:y|ies)": 2, r"instal+ments?": 1, r"handling fee|arrangement fee": 2},
+             "borrower author debtor artist merchant", "lender publisher creditor funder bank investor"),
+    "hire": ("hire or leasing of equipment", {r"hirer": 5, r"hire(?! purchase)": 2, r"hire company|rental company": 4, r"lessor|lessee": 2, r"leas(?:es|ing) (?:one|of|a|the) (?:\w+ ){0,3}(?:machine|equipment|printer|vehicle|van|device)": 3, r"(?:the|this|a|one) (?:machine|equipment|digger|printer|vehicle|device)": 1, r"rental (?:equipment|period|fee|firm)|renter": 4, r"rental agreement for (?:a|an|the) (?!room|unit|shop|studio|office|workshop|kitchen|store|hall)\w+": 4, r"rents (?:a|an|the|one|two) (?!room|unit|shop|studio|office|workshop|kitchen|store|hall)": 3, r"breaks? down|breakdown": 1, r"spare parts": 1, r"(?:hire|rental) (?:terms|conditions|agreement|contract)|terms of (?:hire|rental)": 5, r"rental|rent is": 2, r"removal|collection|clean(?:ed|ing)?": 1},
+             "hirer lessee renter customer user you", "owner lessor supplier provider company rental we"),
+    "subscription": ("subscription or software", {r"subscri\w+": 4, r"software|saas|terms of (?:use|service)": 2, r"we provide|you pay \d+": 2, r"(?:an|the|your|counting|accounting|invoicing) app": 2, r"accounts?": 1, r"plan": 1, r"users?": 1, r"uptime|service levels?|availability": 2, r"in advance": 1, r"export\w*|download\w*": 1, r"hosted|hosting|cloud": 2},
+                     "customer subscriber you user client", "provider we supplier vendor company"),
+    "partners": ("partnership or shareholder letter", {r"sharehold\w+": 4, r"shares": 2, r"partners(?:hip)?": 2, r"each of us|both of us": 2, r"profits?": 1, r"founders?": 2, r"dividends?": 3, r"(?:one|a) half|halves": 1, r"joint venture": 4, r"vot(?:e|es|ing)": 1, r"founders' letter|shareholders' (?:letter|agreement)": 4},
+                 "", ""),
+    "nda": ("secrecy agreement (NDA)", {r"non-?disclosure|\bnda": 5, r"confidential\w*": 3, r"confidentiality (?:undertaking|agreement|letter)|secrecy agreement|letter on secrecy": 5, r"secre(?:t|cy)": 2, r"receiving party|disclosing party|recipient|discloser": 3},
+            "recipient undersigned", "discloser"),
+    "platform": ("platform or marketplace terms", {r"marketplace": 5, r"platform": 3, r"(?:booking|delivery|tour|selling|parcel|ride|courier) app|the app (?:sends|brings|pays|keeps|lists|shows)": 4, r"sellers?|guides?|hosts?|drivers?|riders?": 1, r"deactivat\w+": 2, r"keeps? (?:a commission of )?\d+ ?(?:percent|per cent|%)": 3, r"percent of each (?:job|ride|booking|sale|order)": 3, r"payouts?": 3, r"commission": 1, r"list(?:s|ed|ings?)?": 1, r"reviews?|ratings?": 2, r"partner conditions|seller terms": 4},
+                 "seller you guide host partner merchant maker driver rider", "platform marketplace app operator we"),
+    "goods": ("supply, distribution or commission of goods", {r"distribut(?:or|ion)\w*": 5, r"dealer|reseller|wholesaler|importer": 4, r"consign\w+": 5, r"suppl(?:ier|y)": 1, r"goods|products": 1, r"delivery (?:dates?|times?|terms)|deliver(?:y|ies|ed)": 1, r"territory": 3, r"orders?": 1, r"principal": 2, r"batch(?:es)?|recipe": 2}, "", ""),
+}
+SMALL = {k: set(v[2].split()) for k, v in KINDS.items()}
+STRONG = {k: set(v[3].split()) for k, v in KINDS.items()}
+KIND_WORDS = {k: [(re.compile(rf"\b(?:{w})\b", re.I), n) for w, n in v[1].items()] for k, v in KINDS.items()}
+# What is quite usual in one kind and a danger in others
+USUAL = {"loan": {"Long first term"}, "partners": {"Long first term"}, "nda": {"Long first term"}, "place": {"A share of your money"}, "platform": {"A share of your money"}, "creator": {"A share of your money"}}
+ROLES = "|".join(sorted({w for v in KINDS.values() for w in (v[2] + " " + v[3]).split()} - {"we", "you", "user", "host", "maker", "band", "app"}, key=len, reverse=True)) + "|hire company|disclosing party|receiving party|supplier|buyer|dealer|distributor|producer"
+DOES = r"(?:may|can|cannot|must|shall|will|agrees?|undertakes?|pays?|gives?|keeps?|lets?|lends?|makes?|has|have|gets?|sends?|brings?|starts?|takes|owns?|holds?|sells?|supplies|provides?|hires?|leases?|books?|needs?|processes|lists?|shows?)\b"
+ACTOR = re.compile(rf"(?:\b(?P<we>[Ww]e|[Yy]ou)|(?:\b[Tt]he )?\b(?P<name>[A-Z][\w&'-]+(?: (?:[A-Z&][\w&'-]*)){{0,3}}|(?i:{ROLES})))(?: \([^)]{{1,60}}\))? (?:(?:also|then|only|hereby|alone) )?(?={DOES})")
+NO_ACTOR = set("if when where while until unless should in on at for from after before by with without each either neither both any all every no nothing nobody everything everyone it this that these those they he she his her its their who whoever there party parties side sides agreement contract licence license lease rent fee fees price deposit notice invoice invoices payment payments data shares drawings pictures photos videos goods machine work rights annex reviews interest profit terms conditions new open further late others and or but as also then once within things one two what nor".split())
+NUMBER = {**{w: k for k, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}, "a": 1, "an": 1, "twenty-one": 21, "twenty-four": 24, "twenty-eight": 28, "thirty": 30, "thirty-six": 36, "forty": 40, "forty-five": 45, "sixty": 60, "ninety": 90}
+SPAN = re.compile(r"(?<![\w.,-])(\d{1,3}|" + "|".join(sorted(NUMBER, key=len, reverse=True)) + r")\)?(?: \(\d{1,3}\))?[\s-]+(?:(?:calendar|business|working|full|whole|clear|further) )*(hour|day|week|month|year)s?\b", re.I)
+IN_DAYS = {"h": 1 / 24, "d": 1, "w": 7, "m": 30, "y": 365}
+NOT = r"(?:(?:shall|may|must|will|can|does|do|is|are) not|cannot|never|not|no|nobody|nothing|neither|without)"
+FORBID = r"(?:\b(?:shall|may|must|will|can|does|do) not|\bcannot|\bnever|\b(?:agrees?|undertakes?|promises?) not to|\brefrains? from|\bis (?:barred|banned|prohibited|forbidden) from|\bnot (?:allowed|permitted|entitled|free) to|\bneeds?\b.{0,30}\b(?:consent|permission|approval)\b.{0,20}\b(?:to|before|if)\b)"
+ALONE_MAY = r"\b(?:may|can|reserves? the right to|(?:is|are|shall be) (?:free|entitled|allowed) to|has the right to)(?! not)\b"
+YOURS = r"\b(?:tools?|equipment|stock|goods|belongings|things|items?|fixtures?|fittings|attachments?|improvements|alterations|additions|installations|shelv\w+|counters?|materials?|furniture|trailer|stall|anything|everything|property|instruments?)\b"
+SUMS = r"\b(?:fees?|rents?|prices?|rates?|instal+ments?|payments?|charges?|hire|costs|pays?|paid|payable|due|owed|sums?|amounts?)\b"
+LATE = r"\b(?:late|delay\w*|overdue|over-?run\w*|over-?stay\w*|after the (?:agreed|due|end|last)|not (?:\w+ ){0,2}(?:in time|returned|ready|removed|finished|cleared|delivered|paid|vacated|gone)|miss(?:es|ed)|stays? longer|too long|default)\b"
+PER_DAY = r"\b(?:each|every|per|a) (?:\w+ ){0,3}?(?:day|week|hour)\b(?! ?(?:before|after|later))"
+OUTSIDE = r"\b(?:storm|weather|flood|strike|war|epidemic|force majeure|ill(?:ness)?|sick|authorit\w+|law)\b"
+CHANGED = r"\b(?:terms|rules|conditions|pitch|place|position|stall|desk|unit|location|site|hours|times|days|dates?|schedule|fees?|rent|prices?|rates?|commission|charges?|sums?|shares?|percentages?|scope|brief|specifications?|features|functions|services?|agreement|contract|licen[cs]e|programme|slot|plan)\b"
+WAY_OUT = r"\b(?:only (?:if|with|after|when)|consent|agrees?|agreed|both|together)\b|\b(?:may|can)\b.{0,30}\b(?:leave|end|cancel|terminate|withdraw)\b"
+ROUNDS = r"\b(?:unlimited|endless|any number of|as many(?: times)?)\b.{0,40}\b(?:changes|revisions|corrections|rounds|versions|amendments|takes)\b|\b(?:changes|revisions|corrections|versions|amendments|re-?shoots?|re-?takes|again|repeats?|re-?does|rework\w*)\b.{0,60}\b(?:until|till|as often as|as long as)\b.{0,40}\b(?:satisfied|happy|content|pleased|approve[sd]?|likes?|wants?|asks?|wish\w*)\b"
+LEAVE_OFF = r"\b(?:cancel|call\b.{0,20}\boff|postpone|close|suspend|stop|withdraw|drop|end|terminate|abandon|pull out|back out|walk away|break off)\b"
+BROKEN = r"\b(?:unusable|(?:cannot|can not|may not) be (?:used|opened|entered)|closed|closes?|shut|cancel\w*|broken|breaks? down|out of order|unavailable|down|flooded|under repair|outages?)\b"
+TRADERS = r"(?:customers?|clients?|compan(?:y|ies)|firms?|brands?|part(?:y|ies)|markets?|events?|venues?|places?|shops?|stores?|studios?|business(?:es)?|platforms?|channels?|galler(?:y|ies)|employers?|makers?|halls?|sellers?|suppliers?|producers?|agenc(?:y|ies)|organi[sz]ers?|apps?|marketplaces?|festivals?|fairs?|restaurants?|caf[e\u00e9]s?|hotels?|clubs?|schools?|museums?|publishers?|breweries|bakeries|farms?|banks?|sponsors?|landlords?)"
+AT_ONCE = r"\b(?:at any (?:time|hour|moment)|immediately|at once|with immediate effect|from one day to the next|without (?:\w+ )?(?:notice|warning)|without (?:telling|asking|informing|notifying|warning)|without (?:giving |naming |stating )?(?:a |any )?(?:reasons?|explanation)|for any reason|when(?:ever)? (?:it|he|she|they) (?:likes?|wants?|wish\w*|pleases?|sees? fit|finds?)|overnight)\b"
+SHUT = r"\b(?:suspend|block|switch off|lock|disable|deactivate|close|terminate|cut off|shut|ban|remove|exclude|delist|delete)\b"
+SMALL_PRINT = [
+    ("general 2", "Payment although nothing is delivered or used", rf"\bnot (?:be )?entitled to (?:any )?(?:abatement|reduction|suspension|refund|rebate)\b|\bnon-?refundable\b.{{0,60}}\b(?:all|any) (?:circumstances|event|case)|\bnon-?refundable\b.{{0,60}}\bcancellation\b|{SUMS}.{{0,120}}\b(?:whether or not|even (?:if|when|while)|also (?:if|when|while|for)|regardless of|irrespective of|no matter (?:if|whether|what))\b.{{0,100}}\b(?:use[sd]?|opens?|closed|closes?|cancel\w*|deliver\w*|takes? place|broken|works?|working|repair\w*|attends?|weather|rain|idle|unavailable|available|occup\w+|held|ill|shut)\b|"
+     rf"\b(?:whether or not|even (?:if|when)|regardless of|irrespective of|no matter (?:if|whether))\b.{{0,60}}\b(?:used?|opens?|closed|cancel\w*|deliver\w*|takes? place|broken|works?|working|unavailable|shut)\b.{{0,80}}{SUMS}|"
+     r"\b(?:no|not|never|nothing)\b.{0,30}\b(?:refund\w*|reduc\w*|credit\w*|repaid|paid back|given back|money back|rebate)\b.{0,80}\b(?:closed|closure|unused|not used|cancel\w*|weather|rain|missed|broken|repairs?|postponed|unavailable|down|outage|does not take place)\b|\b(?:absolute|unconditional)\w*\b.{0,30}\b(?:obligation|duty) to pay\b|"
+     rf"{BROKEN}.{{0,90}}{SUMS}.{{0,30}}\b(?:still|remains?|stays?|continues? to be|must)\b.{{0,20}}\b(?:payable|due|owed|paid)\b|{BROKEN}.{{0,90}}{SUMS}.{{0,20}}\bnot (?:lowered|reduced|cut|given back|refunded|paid back|credited|waived)\b|\b(?:fee|rent|hire|charge)\b.{{0,15}}\b(?:is|are) (?:not|never) (?:reduced|lowered|cut)\b",
+     rf"\b(?:no|not|nothing|never)\b.{{0,40}}\b(?:due|owed|owes?|pays?|charged|payable|billed)\b|\bdoes not have to\b|\bpays? for the work\b|\bif the (?:\w+ ){{1,2}}cancels\b(?!.*\b(?:organi[sz]er|landlord|owner|provider|platform)\b)|{OUTSIDE}", "small", ""),
+    ("general 3", "A ban on working elsewhere", rf"{FORBID}(?! use).{{0,60}}\b(?:works?(?! (?:product|results?)\b)|trade|sell|offer|perform|play|appear|teach|provide|supply|run|open|operate|accept|take[s]? (?:on|part|orders|jobs|work)|speak|praise|serve|advertise|promote|mention|recommend|endorse|represent|post|engage|enter into|do business|deal|collaborate|cooperate|act|render|exhibit|publish|set up|start|found|join|compete|have|make|produce|write|design|build|develop|film|be (?:employed|engaged|involved|active))\b.{{0,80}}"
+     rf"(?:\b(?:others|(?:any |an |a )?(?:other(?! than)|another|third|competing|rival|similar) (?:[\w-]+ ){{0,2}}?{TRADERS})\b|\b(?:competit\w+|competing|rivals?|compete)\b|\belsewhere\b|\banywhere else\b|\b(?:within|in|inside)\b.{{0,25}}\b\d+ ?(?:km|kilomet\w+|miles?|met(?:re|er)s)\b|\bin the same (?:town|city|street|district|area|region|trade|field)\b|\b(?:customers?|clients?) of the\b)|"
+     rf"{FORBID}.{{0,40}}\b(?:work|provide|offer|supply|sell|perform|appear|take on|act)\b.{{0,160}}\b(?:other than|except|apart from|besides) (?:for |to |with )?(?:the )?(?:{ROLES})\b|"
+     rf"{FORBID} (?:\w+ )?(?:work|trade|compete|be (?:active|engaged|employed|involved))\b.{{0,80}}\b(?:years?|months?)\b",
+     r"\bdoes not have to\b|\b(?:information|documents|papers|recipe|data)\b|\b(?:lower|less|cheaper)\b", "actor", "9BP"),
+    ("general 4", "They can call it off and pay nothing", rf"\b(?:may|can|entitled to) (?:\w+ )?(?:terminate|cancel|end)\b.{{0,100}}\bno (?:further )?(?:fees?|sums?|payments?|amounts?)\b.{{0,20}}\b(?:payable|due|owed|paid)\b|{ALONE_MAY}.{{0,40}}{LEAVE_OFF}.{{0,200}}(?:\b(?:no|not|without|nothing|never)\b.{{0,50}}\b(?:compensation|refund\w*|liab\w+|damages|claims?|paid|payment)\b|\bow(?:es?|ing) (?:\w+ )?nothing\b|\bnothing is (?:due|owed|paid)\b)|"
+     rf"\b(?:is|are|be) (?:cancelled|canceled|called off|postponed|stopped|ended|dropped)\b.{{0,120}}\b(?:no|not|without|nothing|never)\b.{{0,50}}\b(?:compensation|refund\w*|claims?|paid|payment|fees?|due|owed)\b|{ALONE_MAY}.{{0,40}}{LEAVE_OFF}.{{0,120}}\b(?:no|not|without|nothing)\b.{{0,30}}\b(?:fees?|due|owed|owes)\b",
+     rf"\bpays? (?:for|half|back|a )|\bpaid back\b|\bin full\b|\bhalf\b|\bif\b.{{0,40}}\b(?:breach|break|does not pay|unpaid|is not paid)|{OUTSIDE}", "canceller", ""),
+    ("general 6", "Your things or content stay with them", rf"{YOURS}.{{0,80}}\b(?:become|becomes|pass(?:es)? to|falls? to|goes? to)\b.{{0,60}}|{YOURS}.{{0,30}}\b(?:left|remaining|not (?:removed|collected|fetched)|behind|still (?:on|in|at|there))\b.{{0,80}}\b(?:property of|belongs? to|may be (?:sold|disposed|kept|thrown|destroyed)|may (?:sell|dispose|keep|throw|destroy))\b|{YOURS}.{{0,30}}\b(?:put (?:up|in)|installed|fitted|built|added|brought in)\b.{{0,60}}\b(?:belongs?|property of|stays? with|owned by)\b|\b(?:that|which|what|whatever)\b.{{0,20}}\b(?:installed|fitted|built|put (?:up|in)|added)\b.{{0,30}}\b(?:belongs?|becomes?|pass(?:es)?|stays? with)\b|"
+     rf"\b(?:may|can) (?:keep|hold|retain|detain|seize|hold back)\b.{{0,40}}(?:{YOURS}.{{0,80}}\b(?:until|as security|for unpaid|paid)\b)",
+     r"\b(?:bought|paid for|sold to|buyer)\b|\bpays\b.{0,30}\bto the\b|\brisk\b", "small", "C"),
+    ("general 7", "A penalty per day with no upper end", rf"{LATE}.{{0,140}}?{PER_DAY}|{PER_DAY}.{{0,80}}?{LATE}|\b(?:late|delay\w*|overdue)\b.{{0,80}}\bdaily (?:penalty|charge|fine|fee|rate)\b",
+     r"\b(?:at most|up to|no more than|not more than|maximum|max|capped|cap|ceiling|limit\w*|in all|in total|and nothing)\b|\b(?:a|per) year\b|\bper annum\b|\breduced\b", "small", "1"),
+    ("general 8", "One side changes it alone", rf"{ALONE_MAY}.{{0,30}}\b(?:change|alter|amend|vary|move|relocate|shift|replace|reassign|adjust|revise|modify|extend|shorten|(?<!an )(?<!the )increase|raise|redefine|set (?:a )?new|set\b.{{0,20}}\bnew|decide)\b.{{0,50}}{CHANGED}|{ALONE_MAY}.{{0,20}}\b(?:(?:change|alter|adjust)\b what\b|put up\b.{{0,20}}\b(?:prices?|fees?|rent|rates?))|{CHANGED}.{{0,40}}\b(?:may|can) be (?:changed|altered|amended|varied|adjusted|raised|increased|moved|revised) (?:by the|at any time|without|from time)\b",
+     rf"{WAY_OUT}|\b(?:its|his|her|their) own\b|\b(?:limited to|at most)\b|\bmain (?:functions|features|parts)\b", "changer", "7F"),
+    ("general 9", "A personal guarantee", r"\bguaranteed by\b.{0,30}\b(?:directors?|owners?|founders?|shareholders?|spouse|parents?)\b|\bjoint and several\b|\bpersonal(?:ly)?\b.{0,15}\b(?:guarant\w+|liab\w+|surety|answer\w*|responsib\w+)\b|\bguarant\w+\b.{0,60}\bpersonally\b|\bguarantor\b|\b(?:stands?|as) (?:a )?surety\b|\bjointly and severally\b|\b(?:own|private|personal|family) (?:assets|property|home|house|savings|money|means)\b.{0,60}\b(?:liab\w+|answers?|security|pledge\w*|guarant\w+)\b|\b(?:liab\w+|answers?|security|surety|pledge\w*|guarant\w+|vouch\w*|stands? (?:in|behind|good))\b.{0,60}\b(?:own|private|personal|family) (?:assets|property|home|house|savings|money|means)\b|"
+     r"\b(?:directors?|owners?|founders?|shareholders?|spouse|parents?)\b.{0,40}\bguarantees?\b", r"\b(?:no|not|nobody|neither|without|never)\b", "small", ""),
+    ("general 10", "Silence counts as a yes", r"(?:\bsilen(?:ce|t)\b|\b(?:says?|hears?) nothing\b|\bkeeps? quiet\b|\bdo(?:es)? not hear from\b|\b(?:does|do|did|has|have) not (?:\w+ )?(?:answer|reply|respond|object|react|answered|replied|objected|responded)\w*\b|\bno (?:answer|reply|objection|response)\b|\bfails? to (?:answer|reply|object|respond)\b|\bunless\b.{0,40}\bobjects?\b).{0,120}\b(?:agreed?|agreement|accept\w*|approv\w*|consent\w*|a yes|confirmed|renew\w*|granted|binding)\b|"
+     r"\b(?:agreed|accepted|approved|confirmed|granted|binding)\b.{0,40}\b(?:unless|if no|if .{0,30}(?:does|do) not)\b.{0,40}\b(?:object\w*|objection|answer\w*|repl\w+|respond\w*)\b|\bcontinu\w+ (?:to )?(?:use|trad\w+|occup\w+|work\w*|sell\w*)\b.{0,80}\b(?:accept\w*|agree\w*|consent\w*)\b|\b(?:renew\w*|extended|agreed|accepted|approved)\b.{0,60}\b(?:if|unless|when)\b.{0,40}\b(?:silent|says nothing)\b|\b(?:goes|go) on \w+ing\b.{0,60}\baccepts?\b|\bby (?:using|continuing|keeping)\b.{0,60}\b(?:accept|agree|consent)\w*\b.{0,40}\b(?:changes?|new|terms)\b",
+     r"\bsilence (?:is|counts as|means) (?:a )?(?:no\b|refus)|\bnot (?:\w+ )?(?:agreed|accepted|approved|a yes)\b", "silent", "ID"),
+    ("rent 1", "Repairs of the building are yours", r"\b(?:repair\w*|maint\w+|upkeep|renew\w*|replac\w+|pays? for|keeps?|bears?|looks? after)\b.{0,80}\b(?:roof|structur\w+|walls|foundations?|exterior|outside|pipes|boiler|drains|heating|whole building)\b|\bfull(?:y)? repairing\b", r"\b(?:landlord|lessor|owner|studio)\b[^.;]{0,30}\b(?:keeps?|repairs?|maintains?|pays?|renews?|replaces?|bears?|looks? after|is responsible)\b|\blist(?:ed)?\b|\bannex\b", "small", ""),
+    ("rent 2", "The rent only goes up or is what they find right", r"\brent\b.{0,60}\bhigher of\b|\brent\b.{0,80}\bdetermined by the (?:landlord|owner|lessor)\b|\b(?:landlord|owner|lessor)\b.{0,20}\b(?:names|sets|decides|fixes|determines)\b.{0,20}\brent\b|\brent\b.{0,80}(?:\bupwards?[- ]only\b|\bnever\b.{0,10}\b(?:falls?|less|lower\w*|goes down|reduced)\b|\bnot (?:fall|go down|be (?:reduced|lowered|less))\b|\b(?:landlord|owner|lessor)\b.{0,20}\b(?:finds?|considers?|thinks?|decides?|determines?|sets?|names?)\b)", r"\bindex\b.{0,60}\bat most\b", "small", ""),
+    ("rent 3", "Side costs with no list and no limit", r"\b(?:service charges?|common costs|outgoings)\b.{0,80}\bdiscretion\b|\b(?:bills?|costs?|charges?)\b.{0,60}\bas (?:the )?\w+ (?:thinks?|finds?|decides?|sees?|considers?)\b|\b(?:service charges?|side costs|running costs|common costs|outgoings|shared costs)\b.{0,80}\b(?:as\b.{0,20}\b(?:billed|demanded|determined|notified|calculated|decided|decides|sees fit)|all\b|whatever|on demand|without limit)|\ball\b.{0,20}\b(?:service charges?|side costs|running costs|common costs|outgoings)\b", r"\b(?:at most|list(?:ed)?|annex\w*|receipts|ceiling|capped|not more than|up to|included)\b", "small", ""),
+    ("rent 4", "You put it back as it was, also what they allowed", r"\b(?:original (?:state|condition)|as it was|bare shell|reinstat\w+|strip out)\b.{0,140}\b(?:approved|allowed|agreed|consent\w*|all|whatever|even)\b|\b(?:remove|take out)s? all (?:alterations|fittings|improvements|changes)\b", r"\bmay (?:stay|remain)\b|\bunless\b", "small", ""),
+    ("rent 5", "They come in when they like", r"\b(?:may|can|has the right to|entitled to)\b.{0,20}\b(?:enter|come (?:in|into)|walk (?:in|into)|inspect|visit|go into|access)\b.{0,60}(?:" + AT_ONCE + r"|\bat all times\b)", r"\bnotice, or\b|\bemergency\b", "small", ""),
+    ("place 3", "A share of your takings on top of a fixed fee", r"\b(?:on top of|in addition to|besides|plus)\b.{0,60}\d ?(?:%|percent|per cent) of\b|\b(?:plus|in addition|on top|as well as|also|and)\b.{0,40}\d ?(?:%|percent|per cent).{0,40}\b(?:takings|sales|turnover|revenue|income)\b|\d ?(?:%|percent|per cent).{0,40}\b(?:takings|sales|turnover|revenue|income)\b.{0,40}\b(?:in addition|on top|as well)\b", r"\bwhichever\b|\bwithout a\b|\binstead\b", "small", "H"),
+    ("place 4", "You answer for everything that happens there", r"\bindemnif\w+\b.{0,80}\b(?:all|any)\b.{0,40}\b(?:howsoever|however|whatsoever|of any kind|of whatever)\b|\b(?:liable|responsible|answers?|indemnif\w+)\b.{0,30}\b(?:all|any|every\w*|anything)\b.{0,60}\b(?:happens?|visitors|whoever|whatever|on the (?:pitch|site|stand|place|area|grounds?)|at the stall)\b", r"\b(?:it|he|she|they|each) (?:has |have )?causes?d?\b|\bown (?:food|staff)\b", "small", "3O"),
+    ("freelance 1", "Changes without end", ROUNDS, None, "small", ""),
+    ("creator 2", "New versions until they are happy", ROUNDS, None, "small", ""),
+    ("freelance 2", "Money only when their own customer pays", r"\b(?:paid|payment|payable|invoices?|fees?)\b.{0,60}\b(?:conditional|contingent|dependent|subject)\b.{0,40}\breceipt\b.{0,60}\b(?:funds|payment|money|sums)\b|\b(?:paid|pays?|payment|payable|invoices?|fees?|due)\b.{0,80}\b(?:after|when|once|as soon as|only if|until)\b.{0,60}\b(?:(?:own|end|final|third|its|their|his|her) (?:\w+ )?(?:customers?|clients?|part(?:y|ies)|buyers?|investors?|sponsors?|guests?|funders?)\b.{0,20}\b(?:paid|pays|sent|transferred|sends)|(?:client|customer) (?:has been|is|was|gets?) paid\b|has received\b.{0,20}\b(?:money|payment|funds)\b.{0,10}\bfrom)", None, "small", ""),
+    ("freelance 3", "The work is theirs before it is paid", r"\bassigns?\b.{0,60}\b(?:with immediate effect|present and future)\b.{0,120}\b(?:rights?|copyright|title)\b|\b(?:rights?|copyright|title)\b.{0,100}\b(?:irrespective|regardless) of\b.{0,20}\bpayment\b|\b(?:rights?|ownership|title|copyright|code|work|drawings?|pictures?|results?|texts?|files?|designs?|deliverables)\b.{0,60}\b(?:pass\w*|transfer\w*|belongs?|vests?|assign\w*|moves?|goes?|go)\b.{0,80}\b(?:(?:on|upon|at the moment of) (?:its |their )?creation|as soon as (?:they are|it is) (?:made|created|written|drawn)|immediately|at once|from the (?:start|first|moment)|before (?:the )?payment|(?:whether or not|even if|also when)\b.{0,40}\b(?:paid|unpaid|open)|paid or not)\b", None, "small", "C9"),
+    ("freelance 4", "Your old tools and files pass too", r"\b(?:existing|earlier|previous|prior|background|old|general)\b.{0,30}\b(?:tools?|templates?|librar\w+|materials?|files?|code|know-how|methods?|works?)\b.{0,60}\b(?:pass(?:es)?|belongs?|transfer\w*|assign\w*|becomes?|property of|hands? over)\b|\b(?:everything|all|anything)\b.{0,60}\b(?:ever|before|already|brings?|earlier)\b.{0,60}\b(?:becomes?|belongs?|property of|pass(?:es)?)\b", r"\b(?:keeps?|remains?|stays?|not)\b", "small", "C9"),
+    ("freelance 5", "More work for the same price", r"\b(?:revisions?|changes|amendments|work|services)\b.{0,80}\b(?:at no|without) (?:additional|extra|further) (?:charge|cost|fee|payment)\b|\b(?:further|extra|additional|more|other|any)\b.{0,20}\b(?:work|tasks?|services?|items?|jobs?|pieces?|pages?|pictures?|hours?|features?|drawings?|versions?)\b.{0,80}\b(?:without (?:extra |further |additional |more )?(?:pay\w*|charge|cost|fee)|at no (?:extra |additional )?(?:cost|charge|fee)|(?:is|are) (?:included|covered|part of the (?:price|fee)|in the (?:price|fee))\b|free of charge|for the same (?:price|fee))", None, "small", ""),
+    ("creator 1", "They use your face or work for ever and everywhere", r"\b(?:use|show|licen[cs]e|rights?|name|face|image|likeness|voice|content|videos?|recordings?)\b.{0,120}\b(?:perpetual\w*|for ever|forever|in perpetuity|without (?:a )?(?:limit|end)\b|unlimited|for all time|as long as (?:it|he|she|they) (?:likes?|wants?|wish\w*)|(?:all|any) (?:media|channels|purposes?|medium))\b|\b(?:perpetual|irrevocable|unlimited)\b.{0,40}\b(?:right|licen[cs]e)\b", None, "small", "C"),
+    ("general 6", "Your things or content stay with them", r"\b(?:perpetual\w*|irrevocabl[ey]|for ever|forever|in perpetuity|for all time)\b.{0,60}\b(?:licen[cs]e|rights?|use|show)\b|\b(?:licen[cs]e|rights?|use|show)\b.{0,80}\b(?:perpetual\w*|irrevocabl[ey]|for ever|forever|in perpetuity|for all time)\b", None, "platform", "C"),
+    ("creator 3", "Money only after so many views or sales", r"\b(?:fees?|pays?|paid|payment|due|payable)\b.{0,80}\b(?:if|when|once|after|only)\b.{0,60}\b\d[\d,. ]*(?:\w+ )?(?:views?|clicks?|sales|orders|likes|tickets|followers|downloads|impressions|visitors|bookings)\b", r"\b(?:bonus|extra|on top|additional|further)\b", "small", ""),
+    ("creator 4", "You pay it back when they do not like how you behave", r"(?=.*\b(?:fees?|payments?|money|sums?|everything)\b.{0,40}\b(?:returned|repaid|paid back|given back|refunded)\b).*\b(?:reputation|disrepute|behav\w+|conduct|offen\w+|scandal|image|good name|values)\b|(?=.*\b(?:repay\w*|pays? back|returns?|refunds?|claw\w*|reclaims?|gives?\b.{0,20}\bback|(?:asks? for|demands?)\b.{0,30}\bback)\b.{0,60}\b(?:fees?|payments?|money|sums?|everything|all)\b).*\b(?:reputation|disrepute|behav\w+|conduct|offen\w+|scandal|opinions?|image|bad light|good name|values)\b", None, "small", ""),
+    ("loan 1", "All of it back whenever they ask", r"\b(?:repayable|payable|due|repaid|repays?|pays? back|paid back)\b.{0,40}\b(?:on (?:first )?(?:demand|request)|when(?:ever)? the lender|as soon as the lender)\b|\b(?:may|can)\b(?=.*(?:\bat any time\b|\bwhenever\b|\bwithout (?:giving )?(?:a )?reason)).{0,40}\b(?:demand|ask for|call (?:in|back|for|the)|recall|require|claim|reclaim|want)\b", r"\b(?:misse[sd]|unpaid|not paid|only if)\b", "taker", ""),
+    ("loan 2", "Everything you own is security", r"\b(?:floating|fixed) charge\b|\bcharges?\b.{0,60}\ball\b.{0,60}\b(?:assets|undertaking)\b|\b(?:everything|all that|whatever)\b.{0,60}\b(?:owns?|has)\b.{0,60}\b(?:security|secures?|collateral|pledged?)\b|\ball\b.{0,40}\b(?:assets|property|stock|machines|receivables|belongings|possessions)\b.{0,80}\b(?:security|secured?|charge|pledged?|collateral|lien|mortgage)\b|\b(?:security|charge|pledges?|collateral|lien|mortgage)\b.{0,40}\b(?:over|on|of|in)\b.{0,15}\b(?:all|everything)\b", r"\bnot\b", "small", ""),
+    ("loan 3", "Paying early saves nothing", r"\bearly\b.{0,30}\b(?:does not|do not|saves no|brings no|never)\b.{0,20}\b(?:lowers?|reduces?|saves?|changes?|saving|thing)\b|\b(?:early|earlier|ahead of (?:time|schedule)|prepa\w+|before the (?:end|due|last))\b.{0,100}\b(?:(?:full|all|whole|total|entire|remaining)\b.{0,30}\b(?:interest|charges?|costs?)|(?:interest|charges?|costs?)\b.{0,40}\b(?:full|all|whole|total|entire|remaining|same))\b|\b(?:no|not)\b.{0,30}\b(?:reduc\w+|rebate|discount|less)\b.{0,60}\b(?:early|earlier|prepay\w*)\b", r"\bonly for the days\b|\bno (?:interest|charges?|costs?)\b", "small", ""),
+    ("loan 4", "Fees come off before you get the money", r"\b(?:fees?|costs?|charges?|interest|sum|percent|\d[\d.,]*)\b.{0,60}\b(?:deducted|taken off|withheld|kept back|held back|subtracted|comes? off)\b.{0,60}\b(?:before|from (?:the|what) (?:\w+ )?(?:loan|sum|amount|payout|advance|money|paid)|at the start|when\b.{0,25}\bpaid out)\b", None, "small", ""),
+    ("loan 5", "Trouble in another contract counts here", r"\bcross-?default\b|\bany other (?:indebtedness|debt|borrowing|loan|agreement)\b.{0,60}\b(?:not paid|default|due|breach)\b|(?=.*\b(?:due|default|demand|repay\w*|ask for|end)\b).*\b(?:default\w*|breach\w*|miss\w*|late|fails?|behind)\b.{0,60}\b(?:under|in|of|with|on|to)\b.{0,10}\b(?:other|another)\b.{0,30}\b(?:agreements?|contracts?|loans?|creditors?|debts?|banks?|lenders?|leases?)\b", None, "small", ""),
+    ("hire 1", "You pay for loss and damage whatever the cause", r"\b(?:make good|liable|responsible|pay)\b.{0,40}\b(?:loss|damage)\b.{0,40}\b(?:howsoever|however|whatsoever)\b|\b(?:liable|responsible|pays?|answers?|bears?|owes?)\b(?=.*\b(?:loss|lost|theft|stolen|damaged?)\b)(?:.{0,140}\b(?:whatever|however|any cause|regardless|irrespective|no matter|without fault|not at fault|whoever|of any kind|of every kind|accident\w*)\b|.{0,80}\b(?:(?:new|full|original) (?:replacement )?(?:price|value|cost)|(?:price|cost|value) of a new|as new)\b)", r"\b(?:careless\w*|it (?:has )?caused?s?|up to \d|at most)\b", "small", "O"),
+    ("hire 2", "The fee runs while it is broken", r"\b(?:hire|rent|rate|fee|charge)s?\b.{0,30}\b(?:continues?|runs? on|remains? (?:due|payable)|stays? due|goes on|keeps? running|does not stop)\b.{0,80}\b(?:repair\w*|mended|fixed|damaged|broken|breakdown|out of order|replaced?|idle|stolen|lost)\b", r"\bnot (?:continue|run|due|payable|go on)\b", "small", ""),
+    ("hire 3", "It goes on by itself after the last day", r"\bunless\b.{0,80}\b(?:extended|renew\w*|continues?|goes on|runs? on)\b|\b(?:hire|lease|agreement|contract|term|rental)\b.{0,40}\b(?:extended|renew\w*|continues?|goes on|runs? on)\b.{0,60}\b(?:automatically|by itself|unless|until\b.{0,40}\b(?:returned|collected|notice))\b|\bautomatically\b.{0,30}\b(?:extended|renew\w*|continues?)\b", r"\bnot\b.{0,20}\b(?:go on|continue|renew|extend)", "small", ""),
+    ("hire 4", "All rates to the end if you give it back", r"\b(?:all|any|remaining|outstanding)\b.{0,20}\b(?:rates?|rentals?|instal+ments?|payments?|hire charges?|sums?)\b.{0,60}\b(?:for the (?:remainder|rest|balance)|fallen due)\b|\b(?:all|every|remaining|outstanding)\b.{0,20}\b(?:rates?|rentals?|instal+ments?|payments?)\b.{0,80}\b(?:end of the (?:term|lease|hire)|to the end|for the rest|at once|immediately)\b", None, "small", "J"),
+    ("subscription 1", "They switch you off at once", rf"\b(?:may|can|reserves? the right to)\b.{{0,20}}{SHUT}.{{0,80}}{AT_ONCE}|\b(?:may|can)\b.{{0,5}}{AT_ONCE}.{{0,40}}{SHUT}", r"\b(?:attack|security|danger|abuse|law)\b|\b(?:customer|subscriber|you|either party|each party) (?:may|can)\b", "small", "6"),
+    ("platform 2", "They close your account without a reason", rf"\b(?:may|can|reserves? the right to)\b.{{0,20}}{SHUT}.{{0,80}}(?:{AT_ONCE}|\bdiscretion\b)|\b(?:may|can)\b.{{0,5}}{AT_ONCE}.{{0,40}}{SHUT}", r"\b(?:seller|guide|host|you|either party|either side) (?:may|can)\b", "small", "6"),
+    ("subscription 2", "Your data is gone on the last day", r"\b(?:on|upon|after) (?:termination|expiry|cancellation)\b.{0,60}\b(?:data|content|files|records)\b.{0,40}\b(?:deleted|erased|destroyed)\b|\b(?:data|everything|files|content|records)\b.{0,60}\b(?:deleted?|erased?|destroyed|wiped|lost|gone)\b.{0,60}\b(?:at the end|on the (?:last |same )?day|at once|immediately|(?:on|upon) (?:termination|cancellation|expiry)|when\b.{0,30}\bends?|the same (?:day|hour))\b|\b(?:no|not)\b.{0,30}\b(?:export|hand over|return|copy|copies)\b.{0,30}\bdata\b", None, "small", ""),
+    ("subscription 3", "Use above the plan is billed with no limit", r"\b(?:above|beyond|over|more than)\b.{0,10}\b\d[\d,. ]*\w+.{0,40}\b(?:billed|charged|invoiced|costs?)\b|\b(?:above|beyond|over|exceed\w*|extra|additional|overage)\b.{0,30}\b(?:plan|use|usage|limit|allowance|quota|calls|volume|traffic|storage)\b.{0,60}\b(?:billed|charged|invoiced|costs?|paid)\b|\buse above\b.{0,40}\b(?:billed|charged|costs?)\b", r"\b(?:ask|ceiling|at most|capped|only (?:when|if|after)|warns?|warning|says? yes|stops)\b|\b(?:not|nothing)\b", "small", ""),
+    ("subscription 4", "No money back, also when they stop", r"\b(?:non-?refundable|not refund(?:able|ed)|no refunds?|no money back)\b|\b(?:sums?|fees?|amounts?|payments?|money)\b.{0,30}\bpaid\b.{0,20}\b(?:kept|not (?:given|paid) back|stays? with|lost)\b", r"\b(?:except|unless|but)\b|\bif (?:you|the (?:customer|subscriber|user|client)) (?:stops?|cancels?|leaves?|ends?)\b", "small", ""),
+    ("partners 1", "Who leaves gets nothing or the face value", r"\b(?:leaves?|leaver|leaving|goes|quits?|exits?|withdraws?|resigns?|departs?)\b.{0,140}\b(?:nothing|no (?:payment|compensation|claim|money)|(?:nominal|face|par|book) value|without (?:payment|compensation)|forfeit\w*|for (?:one|1) (?:euro|pound|dollar|rupee))\b", r"\bfair (?:value|price)\b", "", ""),
+    ("partners 2", "More money on demand or your share shrinks", r"\b(?:needs?|short of|calls? for|asks? for)\b.{0,20}\b(?:cash|money|capital|funds)\b.{0,80}\b(?:pays? in|puts? in|contribut\w+|must|loses?)\b|\b(?:must|shall|has to|have to|is obliged to|are obliged to)\b.{0,40}\b(?:more|further|additional|fresh|extra)\b.{0,15}\b(?:money|capital|funds|cash|contributions?)\b|\b(?:shares?|stake|part)\b.{0,30}\b(?:shrinks?|diluted?|falls?|reduced)\b.{0,60}\b(?:pay|money|contribut\w*)\b", r"\b(?:not have to|nobody has to|only (?:if|when) (?:both|all))\b", "", ""),
+    ("partners 3", "One decides alone", r"\balone (?:decides?|signs?|may|manages?|appoints?|sets?)\b|\b(?:decides?|decided|signs?|manages?|appoints?)\b.{0,30}\b(?:alone|without (?:asking|the consent of|consulting))\b|\b(?:casting|deciding) vote\b|\b(?:last word|final say)\b|\bdecides? (?:on |about )?(?:everything|all)\b", r"\b(?:each|both|either|nobody|not|no)\b", "", ""),
+    ("partners 4", "They can make you sell", r"\b(?:require|force|oblige|make)s?\b (?:\w+ ){1,3}(?:to )?sell\b|\b(?:must|shall|has to|have to|is (?:bound|obliged|required) to|can be (?:forced|required|made) to)\b.{0,20}\b(?:sell|transfer|hand over)\b.{0,40}\b(?:shares?|stake|half|part|interest)\b|\b(?:require|force|oblige)s?\b.{0,40}\bto (?:sell|transfer)\b.{0,40}\b(?:shares?|stake|half|part)\b", r"\b(?:same price|fair (?:value|price))\b|\bnot (?:have to|obliged)\b", "", ""),
+    ("nda 1", "Everything they ever say is secret", r"\b(?:confidential|secret)\b.{0,20}\b(?:is |are )?(?:everything|anything|all)\b|\b(?:all|any|every\w*)\b.{0,40}\b(?:information|anything|data|says?|said|shows?|shown|talks?|documents?)\b.{0,100}\b(?:whether or not\b.{0,30}\bmarked|in any form|of any (?:kind|nature)|(?:is|are|counts? as) (?:confidential|secret))\b", None, "secret", ""),
+    ("nda 2", "It never ends", r"\b(?:no|without(?: a)?|unlimited in) (?:limit (?:in|of) )?time(?: limit)?\b|(?=.*\b(?:confiden\w+|secre\w+|duty|duties|obligations?)\b).*\b(?:perpetu\w+|indefinite\w*|for ever|forever|without (?:a )?(?:limit|end)\b|unlimited|no end|never ends?|does not end)\b", r"\btrade secrets?\b", "small", ""),
+    ("nda 3", "A fixed sum for each breach", r"\b(?:each|every|any|per)\b.{0,20}\b(?:breach|violation|infringement|leak)\b.{0,80}\b(?:\d[\d.,]{2,}|penalt\w+|fine|fixed sum)\b|\b(?:\d[\d.,]{2,}|penalty|fine)\b.{0,40}\b(?:for each|for every|per)\b.{0,15}\b(?:breach|violation|leak)\b|\b(?:penalty|fine)\b.{0,40}\b(?:each|every|per) case\b", r"\b(?:real|proven|actual) loss\b|\binsur\w+|\bcover\b", "small", "1"),
+    ("nda 4", "Ideas you had yourself become theirs", r"\bassigns?\b.{0,40}\b(?:all|any)\b.{0,30}\b(?:improvements?|ideas?|inventions?|derivative works|feedback)\b|\b(?:ideas?|inventions?|improvements?|developments?|feedback|suggestions?)\b.{0,100}\b(?:belongs? to|property of|owned by|pass(?:es)? to|assign\w*)\b", r"\b(?:keeps?|not)\b|\beach\b", "small", "C"),
+    ("platform 1", "They hold your money with no day", r"\b(?:may|can|reserves? the right to|entitled to)\b.{0,20}\b(?:hold|withhold|retain|freeze)\b.{0,20}\b(?:any |all )?(?:amounts?|sums?)\b.{0,20}\b(?:payable|due|owed)\b|\b(?:payouts?|money|balance|payments?|funds|earnings|proceeds)\b.{0,20}\b(?:may|can) be (?:held|withheld|kept|frozen|delayed|blocked)\b|\b(?:may|can|reserves? the right to)\b.{0,20}\b(?:hold|withhold|retain|freeze|keep|delay)\b.{0,60}\b(?:payouts?|money|balance|payments?|funds|earnings|proceeds)\b", r"\bonly the price\b", "small", ""),
+    ("platform 3", "Nowhere cheaper, also not in your own shop", r"\bprices?\b.{0,40}\b(?:no|not) (?:be )?(?:higher|less favou?rable)\b.{0,80}\b(?:other|elsewhere|own)\b|\b(?:not|never|no)\b.{0,80}\b(?:lower|cheaper|better|less)\b.{0,60}\b(?:elsewhere|anywhere|other (?:platforms?|sites?|shops?|channels?|places?)|own (?:shop|site|website|store))\b|\b(?:lowest|best) price\b.{0,40}\b(?:platform|marketplace|app)\b", r"\bmay sell\b.{0,40}\bless\b", "small", "7BP"),
+    ("platform 4", "They pay a buyer back from your money without asking", r"\bgets? (?:their|the|his|her) money back\b.{0,80}\b(?:deducts?|takes?|charges?)\b|\b(?:refunds?|pays? back|reimburses?|repays?|(?:returns?|gives? back) (?:the |his |her |their )?money)\b.{0,120}\b(?:without (?:asking|your|the seller|consult\w*|prior)|discretion|deducts?|takes? it from|charges?)\b", r"\b(?:ask|hear)s? (?:you|the \w+) first\b", "small", ""),
+]
+SMALL_PRINT = [(ref, n, re.compile(p, re.I), re.compile(f, re.I) if f else None, how, same) for ref, n, p, f, how, same in SMALL_PRINT]
+PAPER = re.compile(r"\b(?:agreement|contract|terms|lease|licen[cs]e|rental|undertaking|parties)\b", re.I)
+REFS = {x[0] for x in SMALL_PRINT} | {"general 1", "general 5"}
+# What to ask when the contract does not say it: kind, question, words that show it is said, the number of the danger that answers it
+OPEN = {
+    "rent": [("When does the deposit come back and what may they keep?", r"\bdeposit\b"), ("Who repairs the roof, the walls and the pipes?", r"\b(?:repairs?|maintain\w*|good order|roof)\b"), ("How may the rent rise, and is there a ceiling?", r"\b(?:index|increase\w*|rent (?:rises?|review)|follows|fixed rent)\b"),
+             ("Which side costs come on top?", r"\b(?:side costs|service charges?|running costs|electricity|heating|included)\b"), ("How can you leave early?", r"\b(?:notice|break clause|leave)\b"), ("May you share it or pass it on?", r"\b(?:sublet\w*|share|pass (?:it )?on|assign\w*|another tenant)\b")],
+    "place": [("What happens to the fee on a day when the place is shut?", r"\b(?:clos\w+|shut|called? off|calls? .{0,30}\boff|cancel\w*|weather|wind)\b"), ("Can they move you, and to where?", r"\b(?:move|moved|relocat\w+|marked pitch)\b"), ("Who else may sell the same thing there?", r"\b(?:exclusiv\w+|same (?:goods|kind|products)|other traders)\b"), ("Do you get the place again next season?", r"\b(?:renew\w*|next (?:season|year)|first (?:choice|refusal)|extend\w*)\b"),
+              ("Who pays for power, water and waste?", r"\b(?:power|electricity|water|waste)\b"), ("Who pays for damage to your things?", r"\b(?:insur\w+|damage|theft)\b")],
+    "freelance": [("How many rounds of changes are in the price?", r"\b(?:rounds?|revisions?|corrections?|changes)\b"), ("When is each part paid?", r"\b(?:paid|payable|pays?)\b.{0,80}\b(?:days?|start|arrives?|signing|delivery)\b"), ("What is due if they stop halfway?", r"\b(?:stops?|cancel\w*|terminat\w+|ends?) (?:the |this |it)"), ("When do the rights pass, and what do you keep?", r"\b(?:rights?|copyright|may use|ownership)\b"),
+                  ("What does extra work cost?", r"\b(?:further|extra|additional|more|not listed)\b"), ("May you show the work and work for others?", r"\b(?:portfolio|work for (?:others|other|anybody))\b")],
+    "creator": [("Where and how long may they use it, and may they pay for adverts with it?", r"\b(?:repost|use|licen[cs]e|advertis\w+)\b.{0,80}\b(?:months?|years?|channels?|website)\b"), ("What is due if they cancel?", r"\bcancel\w*|\bcalled? off\b"), ("How many new versions do they get?", r"\b(?:rounds?|changes|re-?shoot\w*|versions?|edits?)\b"), ("Which day is the money there?", r"\bpa(?:id|ys?)\b.{0,80}\b(?:days?|night|signed|signing)\b"), ("Who pays for travel, the room and the gear?", r"\b(?:travel|train|hotel|expenses|provides)\b")],
+    "loan": [("What does it cost in one yearly rate with all fees?", r"\b\d[\d.,]* ?(?:%|percent|per cent) (?:a|per) (?:year|annum)\b|\bwithout interest\b"), ("May you pay back early, and what does it save?", r"\b(?:early|earlier|prepay\w*)\b"), ("What happens after one missed payment?", r"\b(?:miss\w*|late|default|does not hand in)\b"), ("What is the security?", r"\b(?:security|secured|unsecured|collateral|pledge)\b"), ("Do they get a say in the company?", r"\b(?:no say|vote|consent|board|influence)\b")],
+    "hire": [("Who pays when it breaks down?", r"\b(?:breaks? down|breakdown|repairs?|working order|spare parts)\b"), ("What do you pay for damage and theft, up to which sum?", r"\b(?:damage|theft|stolen)\b"), ("Does it end on the last day by itself?", r"\b(?:ends? on|does not go on|last day|by itself|automatically)\b"), ("What does giving it back early cost?", r"\b(?:early|cancel\w*|before the end)\b"), ("Who brings it, fetches it and pays for that?", r"\b(?:delivery|collect\w*|transport|brings?)\b")],
+    "subscription": [("How do you get your data out at the end?", r"\b(?:export\w*|download\w*|copy of (?:the|your) data)\b"), ("How do you stop it, and by which day?", r"\b(?:cancel\w*|notice|renews? only)\b"), ("How much may the price rise?", r"\b(?:price|fees?|costs?)\b"), ("What do you get when it is down?", r"\b(?:uptime|down|availability|credit)\b"), ("Who else sees your data?", r"\b(?:personal data|sub-?processors?|helpers|privacy)\b")],
+    "partners": [("Which things need both of you?", r"\b(?:both|consent|unanimous\w*|majority)\b"), ("What does somebody get who leaves?", r"\b(?:leaves?|leave|fair value)\b"), ("What happens when you cannot agree?", r"\b(?:cannot agree|mediat\w+|dispute|deadlock)\b"), ("Must anybody put in more money?", r"\b(?:more money|put in|contribut\w+|new shares)\b"), ("Who works how much for which pay?", r"\b(?:hours|a month|salary|pay for)\b"), ("Who sees the books?", r"\b(?:books|figures|accounts)\b")],
+    "nda": [("What is not secret: known before, public, found by yourself?", r"\b(?:public|known before|knew)\b"), ("When does it end?", r"\b(?:years?|months?|until)\b"), ("Does it bind both sides?", r"\b(?:mutual|both sides|each side|each party|in the same way)\b"), ("What may you show to a court or an adviser?", r"\b(?:court|authorit\w+|adviser|advisor|law)\b"), ("What is owed after a slip?", r"\b(?:loss|damages|careless|liab\w+)\b")],
+    "platform": [("On which day are you paid?", r"\bpa(?:id|ys?)\b.{0,80}\b(?:days?|friday|monday|week\w*|month\w*)\b"), ("For what reason may they close your account, and how can you object?", r"\b(?:close|suspend|offline|object\w*)\b"), ("Who pays when a buyer wants money back?", r"\b(?:refund\w*|money back|complains?|cancel\w*)\b"), ("May you sell elsewhere at your own price?", r"\b(?:elsewhere|anywhere|own (?:shop|website))\b"), ("How early do you hear of new terms?", r"\b(?:change these|new conditions|new terms)\b"), ("May they use your pictures for something else?", r"\b(?:pictures|photo\w*|content|images)\b")],
+}
+OPEN = {k: [(q, re.compile(p, re.I)) for q, p in v] for k, v in OPEN.items()}
 ANNEX = re.compile(r"^\W*(annex|schedule|exhibit|appendix|attachment)\s+([A-Z]|\d+)\b[\s:.\-]*(.*)$", re.I)
 EMPTY = re.compile(r"\b(?:none|nothing|n/a|tbd|not applicable|intentionally (?:left )?blank)\W*$|\bhanded over separately\b|\bto be (?:agreed|added|confirmed|defined|completed|attached)\b|\[[^\]]{0,40}\]\W*$", re.I)
 MONTHS = "january february march april may june july august september october november december".split()
@@ -279,6 +424,174 @@ def who_is_hurt(paras) -> tuple[list, dict]:
         (a, free), (b, only) = leave["free"]["buyer" if bound == "supplier" else "supplier"], leave["bound"][bound]
         out.append(("One side can leave at any time, the other only for a reason", 6, f"{a} and {b}" if a != b else a, f"{free} {only}"[:420], bound, ""))
     return out, leave
+
+
+def guess_kind(paras) -> list[tuple[str, str]]:
+    """The likely kind of contract with the words it rests on, best first, at most two. A word counts four times at most, in the first two paragraphs double."""
+    text, top = "\n".join(t for _, t in paras), "\n".join(t for _, t in paras[:2])[:600]
+    points = {}
+    for kind, words in KIND_WORDS.items():
+        words_in = [(rx.findall(text), rx.search(text), weight, bool(rx.search(top))) for rx, weight in words]
+        found = sorted(((weight * (min(len(a), 4) + 2 * t), m[0].lower(), len(a)) for a, m, weight, t in words_in if a), reverse=True)
+        points[kind] = (sum(x[0] for x in found), len(found), ", ".join(f'"{w}" ({k})' for _, w, k in found[:4]), any(t and (weight >= 5 or weight >= 3 and len(a) >= 4) for a, _, weight, t in words_in))
+    order = sorted(points, key=lambda k: -points[k][0])
+    best = points[order[0]][0]
+    return [(k, points[k][2]) for k in order[:2] if points[k][0] >= 10 and (points[k][1] >= 2 or points[k][3]) and points[k][0] >= 0.6 * best]
+
+
+def two_sides(paras, kinds) -> tuple[list[str], str]:
+    """The two names that act most in the text, and which of them is the small one in this kind of contract ("" when that is not clear)."""
+    count, shown = Counter(), {}
+    for _, t in paras:
+        for m in ACTOR.finditer(t):
+            words = (m["we"] or m["name"]).split()
+            while words and words[0].lower() in NO_ACTOR | {"the"}:
+                words.pop(0)
+            name = " ".join(words)
+            if name and not any(w.lower() in NO_ACTOR for w in words) and not re.fullmatch(r"\W*|.*'s", name):
+                count[name.lower()] += 1
+                shown.setdefault(name.lower(), name)
+    pairs = [(SMALL[k], STRONG[k]) for k in kinds if SMALL[k]]
+    role = lambda name, group: name in group or name.split()[-1] in group or name.split()[0] in group and name != "company"  # noqa: E731
+    for small, strong in pairs:
+        s = next((n for n, _ in sorted(count.most_common(), key=lambda x: role(x[0], strong)) if role(n, small)), "")  # an agency can be either
+        g = next((n for n, _ in count.most_common() if role(n, strong) and n != s), "")
+        if s and g:
+            return [s, g], s
+        if s and len(count) > 1:
+            return [s, next(n for n, _ in count.most_common() if n != s)], s
+        if g and len(count) > 1:
+            s = next(n for n, _ in count.most_common() if n != g)
+            return [s, g], s
+        if s:
+            return [s], s
+    return [n for n, _ in count.most_common(2)], ""
+
+
+def spans(s: str) -> list[tuple[float, int, int]]:
+    return [((NUMBER.get(m[1].lower()) if m[1].lower() in NUMBER else int(m[1])) * IN_DAYS[m[2].lower()[0]], m.start(), m.end()) for m in SPAN.finditer(s)]
+
+
+class Sides:
+    """Who is meant in a sentence."""
+
+    def __init__(self, names, small):
+        self.names, self.small = names, small
+        self.rx = {n: re.compile(rf"\b{re.escape(n)}\b(?!'s)", re.I) for n in names}
+
+    def last(self, s: str) -> str:
+        """The name that stands last in this piece."""
+        found = [(m.start(), n) for n, rx in self.rx.items() for m in rx.finditer(s)]
+        return max(found)[1] if found else ""
+
+    def other(self, name: str) -> str:
+        return next((n for n in self.names if n != name), "") if name else ""
+
+    def label(self, name: str) -> str:
+        return "" if not name else f'. Bad for "{name}"' if name in ("we", "you") else ". Bad for the " + name.title() if any(name in v[k].split() for v in KINDS.values() for k in (2, 3)) or re.fullmatch(ROLES, name, re.I) else f". Bad for {name.title()}"
+
+
+def notice_apart(sentences, sides: Sides):
+    """The two sides may leave with a very different notice: name, line, quote, who has to wait longer."""
+    known = {}
+    for n, s in sentences:
+        if not re.search(r"\b(?:ends?|terminat\w*|cancel\w*|leaves?|quit)\b|\bnotice (?:is|period|of)\b|\b(?:must|has to|shall|needs? to) give\b.{0,30}\bnotice\b", s, re.I) or re.search(r"\b(?:breach|break|unpaid|arrears|miss\w*|default|insolv\w+|prices?|rules|hours change|renew\w*|event|booking|order|enter|visit)\b", s, re.I):
+            continue
+        both = re.search(r"\b(?:either|each|both|any) (?:part|side)|\ba party\b", s, re.I)
+        found = [x for x in spans(s) if re.match(r"'?s?'?.{0,25}\b(?:notice|before|in advance|ahead|warning|for the)\b", s[x[2]:], re.I) or re.search(r"\b(?:notice\b.{0,25}|(?:giving|gives?|with|on|needs?) (?:at least |a |of )*)$", s[:x[1]], re.I)]
+        for days, a, b in found:
+            after = re.match(r".{0,25}?\b(?:for|by) (?:the )?(.{1,30})", s[b:])
+            who = next((x for x, rx in sides.rx.items() if after and rx.match(after[1])), "")
+            acting = [(m.start(), x) for x, rx in sides.rx.items() for m in re.finditer(rx.pattern + r"(?= (?:may|can|must|shall|needs?|has to|have to|gives?|only|is bound|wants)\b)", s[:a], re.I)]
+            who = who or (max(acting)[1] if acting else sides.last(s[:a]))
+            if who and not both and days <= 800:
+                known.setdefault(who, (days, n, s))
+        m = re.search(rf"{ALONE_MAY}.{{0,20}}\b(?:end|terminate|leave|cancel)\b.{{0,40}}\b(?:at any time|at once|immediately|without notice)\b", s, re.I)
+        if m and not found and not both and (who := sides.last(s[:m.start()])):
+            known.setdefault(who, (0, n, s))
+    if len(known) == 2:
+        (short, a), (long, b) = sorted(known.items(), key=lambda x: x[1][0])
+        if b[0] - a[0] >= 14 and b[0] >= 2 * a[0] and not (sides.small and long != sides.small):
+            return ("general 1", "Notice of very different length", f"{a[1]} and {b[1]}" if a[1] != b[1] else a[1], a[2] if a[2] == b[2] else f"{a[2]} {b[2]}", long, "")
+    return None
+
+
+def deposit_open(sentences, sides: Sides):
+    """A deposit whose day of return or whose reasons for keeping it are nowhere said."""
+    said = [(n, s) for n, s in sentences if re.search(r"\bdeposits?\b", s, re.I)]
+    first = next(((n, s) for n, s in said if re.search(r"\b(?:a|the|security|damage|rental) deposit\b(?! \w*\s?(?:account|box))", s, re.I) and re.search(r"\bdeposit\b(?! (?:goes|went|on|is (?:kept|returned)))\D{0,40}\b\d(?!\d* ?(?:%|percent))(?!0\d\d\b)|\b\d[\d.,]*(?: \w+)? deposit\b|\bmonths'? .{0,12}deposit\b", s, re.I) and not re.search(r"\b(?:no|not)\b.{0,10}\bdeposit|\bdeposit\b.{0,20}\b\d+ ?(?:%|percent)|\bset against\b|\bpart of the price\b|\bsource code\b|\brecipe\b", s, re.I)), None)
+    if not first or any(re.search(r"\b(?:set against|credited (?:to|against)|part of the (?:price|fee)|last invoice)\b", s, re.I) for _, s in said):
+        return None
+    k = {n for n, _ in said}
+    near = " ".join(s for n, s in sentences if n in k)
+    day = any(re.search(r"\b(?:return\w*|refund\w*|pa(?:id|ys?) back|gives? back|given back|gets? .{0,20}back|released?|repa\w+|gets? it back)\b", s, re.I) and (spans(s) or re.search(r"\bon the (?:last )?day\b|\bon (?:the )?return\b|\bat once\b", s, re.I)) for s in re.split(r"(?<=[.;])\s", near))
+    reason = re.search(r"\b(?:less|minus|deduct\w*|only|take from it)\b.{0,80}\b(?:damage|unpaid|open|owed|cleaning|loss|broken|missing|repairs?|bills?|fees?|rent)\b|\bif\b.{0,20}\b(?:nothing|no|not)\b.{0,20}\b(?:damage\w*|broken|missing|open|unpaid|owed)\b", near, re.I)
+    if day and reason:
+        return None
+    why = "no day and no reason" if not day and not reason else "no day" if not day else "no reason for keeping it"
+    return ("general 5", f"A deposit with {why}", first[0], first[1], sides.small or sides.last(first[1]), "")
+
+
+def small_print(paras, kinds) -> tuple[list, Sides]:
+    """What costs a small party money or freedom: (where in contract-kinds.md, name, line, quote, who is hurt, rows that say the same)."""
+    if not kinds and not PAPER.search(" ".join(t for _, t in paras)):
+        return [], Sides([], "")  # a note or a mail
+    names, small = two_sides(paras, kinds)
+    sides, out = Sides(names, small), []
+    split = [(n, [s for s in re.split(r"(?<=[.;])\s+(?=[A-Z(\"“]|\d+\.\d)", re.sub(r"^\W*(?:\d+(?:\.\d+)*[.)]?|\([a-z]\)|[a-z]\))\s+", "", t)) if s.strip()]) for n, t in paras if len(t.split()) > 4]
+    flat = [(n, s) for n, ss in split for s in ss]
+    everything = " ".join(s for _, s in flat)
+    free = bool(re.search(r"\b(?:is|are|was|becomes?|already) (?:\w+ )?public\b|\bpublic(?:ly)? (?:known|domain|available)\b|\b(?:known|knew)\b.{0,20}\b(?:before|already)\b", everything, re.I))
+    for ref, name, rx, fair, how, same in SMALL_PRINT:
+        part = ref.split()[0]
+        if part != "general" and part not in kinds and ref != "nda 3" or how == "platform" and "platform" not in kinds:
+            continue
+        for n, ss in split:
+            for k, s in enumerate(ss):
+                two, m = " ".join(ss[k:k + 2]), rx.search(s)
+                if not m and ref in ("general 4", "platform 4", "place 3") and (m := rx.search(two)) and not rx.search(" ".join(ss[k + 1:k + 2])):
+                    s = two
+                if not m or fair and fair.search(two if ref in ("general 4", "general 7", "general 8", "hire 1", "subscription 3", "platform 1", "place 3") else s):
+                    continue
+                before = sides.last(s[:m.start() + 1])  # who acts. "It may" and "is cancelled" name nobody: then the small side is hurt
+                actor = before or sides.last(m[0])
+                if ref == "general 7" and not re.search(r"\b(?:pays?|penalt\w+|charged?|fined?|fees?|costs?|owes?|deduct\w*|damages|due|owed|price|loses?)\b", s[max(0, m.start() - 60):m.end() + 60], re.I):
+                    continue
+                hurt = sides.small
+                if how == "actor":  # who may not work elsewhere
+                    hurt = actor or sides.small
+                    if any(0 < x[0] <= 31 for x in spans(s)) and not re.search(r"\bafter the end\b", s, re.I):
+                        continue
+                elif how == "canceller":
+                    hurt = sides.other(before) or sides.small
+                    if any(x[0] >= 30 for x in spans(s)):
+                        continue
+                elif how == "changer":
+                    hurt = sides.other(before) or sides.small
+                    if before == "you" or not before and re.search(r"\b(?:either|each|both|any) (?:part|side)", s[:m.start()], re.I):
+                        continue
+                elif how == "taker":
+                    if before == sides.small != "":
+                        continue
+                elif how == "silent":
+                    hurt = sides.last(s[:m.end()]) if re.search(r"\b(?:not|no|fails?|unless)\b", m[0], re.I) else sides.small
+                    hurt = hurt or sides.small
+                elif how == "secret" and free:
+                    continue
+                elif not how:
+                    hurt = ""
+                if sides.small and hurt and hurt != sides.small and how in ("actor", "canceller", "changer", "silent"):
+                    continue  # it binds the strong side
+                if ref == "general 6" and any(x[0] >= 14 for x in spans(two)) or ref == "general 6" and re.search(r"\b(?:stays?|remains?)\b", m[0]):
+                    continue
+                if ref in ("subscription 1", "subscription 2") and any(x[0] >= 7 for x in spans(two)) or ref == "platform 1" and spans(two):
+                    continue
+                out.append((ref, name, n, s, hurt, same))
+                break
+    first = {(x[2], x[3]) for x in out if x[0].split()[0] in ("general", *kinds[:1])}
+    out = [x for x in out if x[0].split()[0] in ("general", *kinds[:1]) or (x[2], x[3]) not in first]  # the second kind says nothing twice
+    out += [x for x in (notice_apart(flat, sides), deposit_open(flat, sides)) if x]
+    return sorted(out, key=lambda x: (not x[0].startswith("general"), int(x[0].split()[1]))), sides
 
 
 def empty_annexes(paras) -> list[tuple[int, str]]:
@@ -558,6 +871,26 @@ def paragraphs(path: Path):
     return out, notes
 
 
+def fair_here(name: str, t: str, m: re.Match) -> bool:
+    """Rows that are fair with the words beside them."""
+    s = sentence(t, m)
+    if name == "Their price can move":  # told early and free to go
+        return bool(re.search(r"\b(?:you|customer|client|buyer|user|member|tenant|either party|each party)\b.{0,30}\b(?:may|can)\b.{0,20}\b(?:cancel|leave|end|terminate)\b", t[m.start():], re.I) and any(x[0] >= 30 for x in spans(t)))
+    if name == "A share of your money":  # the share goes to the one who made it
+        return bool(re.search(r"\broyalt(?:y|ies)\b", s, re.I))
+    if name == "Short time to complain":  # who delivers work is glad of it, ten days are fair
+        return any(x[0] >= 10 for x in spans(s)) and not re.search(r"\b(?:goods|defects?|delivery)\b", s, re.I)
+    return False
+
+
+def fair_danger(name: str, t: str, m: re.Match) -> bool:
+    if name == "No limit":
+        return bool(re.search(r"(?i)\bintent\b|gross negligence", sentence(t, m)))
+    if name == "Breach notice in hours":  # 48 hours can be lived with, 72 are usual
+        return bool((h := re.search(r"(\d{1,2})\)? hours", m[0])) and int(h[1]) >= 48)
+    return False
+
+
 def say(d: date) -> str:
     return f"{d.day} {d:%b %Y}"
 
@@ -590,6 +923,15 @@ def main(argv=None) -> int:
     print(f"Read: {clean(Path(a.contract).name)}, {words} words, {len(paras)} paragraphs. Not legal advice.")
     for note in notes:
         print(note)
+    guess_of = guess_kind(paras)
+    kinds, first_kind = [k for k, _ in guess_of], guess_of[0][0] if guess_of else ""
+    if guess_of:
+        see = "See rows A to S of references/positions-playbook.md." if first_kind == "goods" else f'See "{first_kind}" in references/contract-kinds.md.'
+        print(f"LOOKS LIKE (a guess): {KINDS[first_kind][0]}, from the words {guess_of[0][1]}. {see}")
+        for k, why in guess_of[1:]:
+            print(f"It also has words of: {KINDS[k][0]}, {why}.")
+    else:
+        print("LOOKS LIKE: no kind found. Look yourself which list in references/contract-kinds.md fits.")
     print("\nREAD THESE FIRST")
     hits = 0
     ends_given, said = ends, set()
@@ -598,15 +940,18 @@ def main(argv=None) -> int:
     hurt, leave = who_is_hurt(paras)
     uneven = [x[2] for x in hurt if x[0].startswith("One side can leave")]
     goods = any(GOODS.search(t) for _, t in paras)
+    usual = USUAL.get(first_kind, set())
     for name, rx, row in DANGER:
+        if name in usual:
+            continue
         for n, t in paras:
             if name == "Lowest price promise" and re.match(FREE_PRICE, t, re.I):
                 continue
             if name == "One side can leave at any time" and (uneven or len(leave["free"]) == 2):
                 continue  # said below with the other side of it, or both may leave
-            if (m := next((x for x in rx.finditer(t) if not (name == "No limit" and re.search(r"(?i)\bintent\b|gross negligence", sentence(t, x)))), None)) and not (len(t.split()) <= 4 and not t.rstrip().endswith(".")):  # a headline says nothing yet
+            if (m := next((x for x in rx.finditer(t) if not fair_danger(name, t, x)), None)) and not (len(t.split()) <= 4 and not t.rstrip().endswith(".")):  # a headline says nothing yet
                 hits += 1
-                said |= {(SAME.get(name), n), (name, n)}
+                said |= {(SAME.get(name), n), (name, n)} | ({(row, n)} if row != 1 or name == "Penalty" else set())
                 side = f". Bad for the {SIDE[name]}" if goods and name in SIDE else ""
                 print(f'  {name} (row {row} of the playbook), line {n}{side}\n    "{sentence(t, m)}"')
     if not hits:
@@ -618,7 +963,7 @@ def main(argv=None) -> int:
             said |= {(x, n) for x in same}
             print(f'  {name} (row {row} of the playbook), line {n}. Bad for {"both sides" if who == "both" else "the " + who}\n    "{quote}"')
         hits += len(hurt)
-    trade = [(name, row, n, sentence(t, m)) for name, rx, row in TRADE for n, t in paras if (m := rx.search(t)) and len(t.split()) > 4 and (row, n) not in said]
+    trade = [(name, row, n, sentence(t, m)) for name, rx, row in TRADE for n, t in paras if (m := rx.search(t)) and len(t.split()) > 4 and (row, n) not in said and name not in usual and not fair_here(name, t, m)]
     blank = empty_annexes([p for p in paras if isinstance(p[0], int)])  # a footnote is not what stands on an annex
     if trade or blank:
         print("\nGOODS, DISTRIBUTION, SERVICES OR WORK TO ORDER")
@@ -628,11 +973,23 @@ def main(argv=None) -> int:
         for n, t in blank:
             print(f'  An annex that says nothing (row C of the playbook), line {n}. What should stand on it?\n    "{t[:200]}"')
         hits += len(trade) + len(blank)
-    if any(COMMISSION.search(t) for _, t in paras):
+    said |= {(row, n) for _, row, n, _ in trade}
+    costs, sides = small_print(paras, kinds)
+    costs = [x for x in costs if not any((int(r) if r.isdigit() else r, x[2]) in said for r in x[5]) and not (x[0] == "general 1" and uneven)]
+    if costs:
+        print("\nWHAT COSTS A SMALL PARTY MONEY OR FREEDOM")
+        for ref, name, n, quote, who, _ in costs:
+            print(f'  {name} ({ref} in contract-kinds.md), line {n}{sides.label(who)}\n    "{quote if len(quote) <= 420 else quote[:420] + " [...]"}"')
+        hits += len(costs)
+    if first_kind != "platform" and any(COMMISSION.search(t) for _, t in paras):
         print("\nGOODS ON COMMISSION (row O of the playbook)")
         for ask, rx in ASK:
             where = [str(n) for n, t in paras if rx.search(t) and len(t.split()) > 4]
             print(f"  {ask} " + (f"line {', '.join(where[:4])}" if where else "NOT FOUND, ask them"))
+    if ask := [q for q, rx in OPEN.get(first_kind, []) if not any(rx.search(t) for _, t in paras)]:
+        print(f"\nNOT FOUND, ASK THEM (usual in: {KINDS[first_kind][0]}). A question, not a danger")
+        for q in ask:
+            print(f"  {q}")
     print("\nTHE 15 CLAUSES")
     gone = []  # a page head that says "confidential" is no clause
     for i, (name, rx) in enumerate(CLAUSES, 1):
