@@ -38,7 +38,7 @@ Normal: three years of secrecy, no indirect damages, New York law.
 ```text
 $ python3 scripts/clause_check.py scripts/sample/customer-contract.txt --ends 2027-03-31
 LAST DAY TO CANCEL  30 Jan 2027 (60 days before 31 Mar 2027, line 9). Put a reminder on 31 Dec 2026. Read the line yourself.
-6 dangerous passages, 9 of 15 clauses found.
+7 dangerous passages, 9 of 15 clauses found.
 ```
 
-It found section 4 and no dangerous word in it. That is why every clause is also read by eye.
+It sees in section 4 that the customer leaves at any time and she only for a breach. It does not see that five days are too short. That is why every clause is also read by eye.

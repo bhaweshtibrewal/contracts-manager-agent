@@ -2,7 +2,7 @@
 """Where are the 15 clauses that matter, which are missing and which words are dangerous? Python standard library only.
 
 It reads one contract (.txt, .md or .docx) and prints exact quotes with their line. It changes nothing. No network. It does not decide
-anything and it is not legal advice.
+anything and it is not legal advice. In supply, distribution and agency contracts it says which side a passage hurts. It does not know which side you are.
 
     python3 clause_check.py their-contract.docx
     python3 clause_check.py their-contract.txt --ends 2026-12-31     also counts back the last day to cancel. Without --ends it takes
@@ -58,7 +58,7 @@ DANGER = [
     ("They do not answer for your goods", r"\b(?:not|no|never)\W+(?:(?!limit|exclu|restrict)\w+\W+){0,4}(?:responsib\w+|liab\w+)\b" + HARM + r"|\bliab\w+\b" + HARM + r"[^.;]{0,40}\b(?:is|are) excluded\b|\bat the [\w' ]{0,30}\b(?:own|sole) risk\b", "O"),
     ("No limit", r"\b(?:unlimited|uncapped)\b.{0,30}\bliab\w+|\bliab\w+\b.{0,40}\b(?:unlimited|uncapped|without limit(?:ation)?|shall not be limited)\b", 1),
     ("They pay when they like it", r"\b(?:pay\w*|fees?|invoices?)\b.{0,160}\b(?:upon|after|on|following)\b.{0,20}\bacceptance\b|\bpay[- ]when[- ]paid\b", 4),
-    ("Slow payment", r"\bnet (?:6\d|[789]\d|1\d\d)\b|\bwithin (?:[\w-]+ \()?(?:6\d|[789]\d|1\d\d)\)? days\b.{0,60}\b(?:invoice|receipt)\b|\b(?:invoice|pay|paid|payment)\w*\b.{0,60}\bwithin (?:[\w-]+ \()?(?:6\d|[789]\d|1\d\d)\)? days\b", 4),
+    ("Slow payment", r"\bnet (?:6\d|[789]\d|1\d\d)\b|\bwithin (?:[\w-]+ \()?(?:6\d|[789]\d|1\d\d)\)? days\b.{0,60}\b(?:invoice|receipt)\b|\b(?:invoice|pay|paid|payment)\w*\b(?:(?![.;]\s).){0,60}\bwithin (?:[\w-]+ \()?(?:6\d|[789]\d|1\d\d)\)? days\b", 4),
     ("Your product becomes theirs", r"\bwork (?:made )?for hire\b|\b(?:supplier|provider|vendor|contractor|consultant) (?:hereby )?(?:irrevocably )?assigns?\b", 9),
     ("You may not work for others", r"(?<!not )(?<!non-)\bexclusiv(?:e|ity|ely)\b(?! (?:property|rights?|remed\w+|jurisdiction|ownership))|\bnon-?compet\w*|\bshall not (?:provide|offer|sell)\b.{0,60}\bcompetit\w+", 9),
     ("Lowest price promise", r"\bmost[- ]favou?red\b|\bno less favou?rable\b.{0,60}\b(?:price|pricing|terms)\b|\b(?:another|other|any) (?:customer|client|buyer)s?\b.{0,30}\blower prices?\b", 7),
@@ -69,7 +69,7 @@ DANGER = [
     ("Breach notice in hours", r"\b(?:notif\w+|reports?|informs?|tells?|incident|breach)\b.{0,80}\bwithin (?:[\w-]+ \()?\d{1,2}\)? hours\b|\bwithin (?:[\w-]+ \()?\d{1,2}\)? hours\b.{0,60}\b(?:incident|breach)\b|\bimmediate(?:ly)?\b.{0,30}\bnotif\w+|\bnotif\w+\b.{0,40}\bimmediately\b", 10),
     ("Pays for everything", r"\bany and all (?:claims|losses|damages|liabilit\w+)\b", 3),
     ("The limit has a hole", r"\b(?:limit(?:ation)?s?|cap)\b.{0,40}\b(?:does|do|shall|will) not apply to\b.{0,60}\b(?:sections?|clauses?|articles?|paragraphs?)\b", 1),
-    ("One side can leave at any time", r"\b" + "(?:customer|client|buyer|supplier|provider|agency|contractor|company)" + r"\b.{0,20}\b(?:may|can) (?:end|terminate|cancel)\b.{0,60}\bat any time\b", 6),
+    ("One side can leave at any time", r"\b" + "(?:customer|client|buyer|supplier|provider|agency|contractor|company)" + r"\b.{0,20}\b(?:may|can) (?:end|terminate|cancel)\b.{0,60}\bat any time\b(?! before (?:dispatch|delivery|shipping|it is sent))", 6),
     ("Long first term", r"\b(?:runs?|terms?|lasts?|continues?|period|duration)\b.{0,40}\b(?:(?:2[4-9]|[3-9]\d|1\d\d|twenty-four|thirty-six|forty-eight|sixty)\)?(?: \(\d+\))?[ -]months?|(?:[2-9]|[1-9]\d|two|three|four|five|ten)\)?(?: \(\d+\))?[ -]years?)\b(?! after)", 5),
 ]
 # Goods, distribution, an agency or a studio, work to order. Row = the letter in the second table of positions-playbook.md.
@@ -81,10 +81,10 @@ TRADE = [
      r"\b(?:only|solely|exclusively) (?:from|by|through) (?:the )?" + P + r"\b|\b(?:does|do|shall|will|may) not (?:directly or indirectly )?(?:supply|sell|provide|offer|deliver|distribute|market|make|buy|represent|develop)\b.{0,90}\b(?:other (?:compan|customer|client|supplier|part|person|retailer|shop|brand|firm|business)\w*|others|third part\w+|compet\w+)", "B"),
     ("What you make or improve becomes theirs", r"\b(?:changes?|improvements?|developments?|modifications?|work product|results?|deliverables|adaptations?)\b.{0,140}\b(?:belongs? to|(?:is|are|becomes?) (?:the )?(?:exclusive |sole )?property of|vests? in)\b|"
      r"\b(?:tools|libraries|know[- ]how|models)\b.{0,90}\b(?:used for|needed to|contained in)\b", "C"),
-    ("Short time to complain", r"\b(?:complaints?|claims?|defects?|objections?)\b.{0,80}\bwithin (?:[\w-]+ \()?\d{1,2}\)? (?:working |business |calendar )?(?:days|hours)\b|\bcount as accepted\b|\bdeemed (?:to be |to have been )?accepted\b", "D"),
+    ("Short time to complain", r"\b(?:complaints?|claims?|defects?|objections?)\b.{0,80}\bwithin (?:[\w-]+ \()?(?:\d\)? (?:working |business |calendar )?days|1[0-3]\)? (?:calendar )?days|\d{1,2}\)? hours)\b|\bcount as accepted\b|\bdeemed (?:to be |to have been )?accepted\b", "D"),
     ("Late is allowed", r"\btarget dates?\b|\b(?:delivery|production|lead)\b.{0,30}\b(?:dates?|times?|weeks?)\b.{0,40}\b(?:estimates?|not binding|non-?binding|approximate|indicative)\b|\bexceeding\b.{0,40}\bno right\b|\bno right to (?:compensation|damages)\b", "E"),
     ("Their price can move", r"\b(?:may|can|reserves? the right to)\b.{0,20}\b(?:change|increase|adjust|raise|revise)\b.{0,20}\b(?:prices?|rates?|fees?|charges)\b|\bprice list\b.{0,20}\b(?:valid|in force|current)\b", "F"),
-    ("Accounts or data in their name", r"\b(?:accounts?|profiles?|domains?|audiences?|tracking|licen[cs]es?|registrations?)\b.{0,80}\b(?:in the name of|owned by|belongs? to|property of) (?:the )?" + P + r"\b", "G"),
+    ("Accounts or data in their name", r"\b(?:accounts?|profiles?|domains?|audiences?|tracking|licen[cs]es?)\b.{0,80}\b(?:in the name of|owned by|belongs? to|property of) (?:the )?" + P + r"\b|\bregistrations?\b.{0,80}\b(?:in the name of|owned by|belongs? to|property of) (?:the )?(?:distributor|dealer|reseller|agent|agency|buyer|customer|client|importer)\b", "G"),
     ("Your use ends with the contract", r"\b(?:may|can) (?:only )?(?:use|keep)\b.{0,60}\b(?:as long as|only (?:while|during)|until the end)\b", "G"),
     ("A share of your money", r"\b\d+(?:[.,]\d+)? ?(?:%|percent|per cent).{0,80}\b(?:net sales|sales|revenue|turnover|profits?|budget|spend(?:ing)?)\b", "H"),
     ("Silence is a yes", r"\b(?:counts?|(?:is|are) (?:deemed|considered|regarded)|deemed|treated|regarded)(?: to be| as)? (?:approved|agreed|confirmed|granted)\b", "I"),
@@ -107,6 +107,64 @@ ASK = [
 ]
 ASK = [(n, re.compile(p, re.I)) for n, p in ASK]
 SAME = {"Your product becomes theirs": "C", "You may not work for others": "B"}  # said once is enough
+# Supply, distribution and agency: words that hurt one side. The program does not guess which side you are, it names the one that is hurt.
+SELLS = r"(?:supplier|producer|manufacturer|maker|vendor|seller|principal|licensor|brewery|grower|exporter|provider|contractor|agency|studio|publisher)"
+BUYS = r"(?:distributor|dealer|reseller|agent|buyer|purchaser|customer|client|importer|wholesaler|retailer|licensee|franchisee|shop|gallery)"
+MAY = r"(?:may|can|is free to|is entitled to|has the right to|is allowed to)(?! not)\b"
+PCT = r"(?:%|percent\b|per cent\b)"
+LONG = r"\b(?:(?:2[4-9]|[3-9]\d|1\d\d|twenty-four|thirty-six|forty-eight|sixty)\)?(?: \(\d+\))?[ -]months?|(?:[2-9]|[1-9]\d|two|three|four|five|ten)\)?(?: \(\d+\))?[ -](?:contract )?years?)\b"
+OVER_A_YEAR = LONG[:-1] + r"b|\b(?:1[3-9]|2[0-3]|eighteen)\)?(?: \(\d+\))?[ -]months?\b"
+SLOW = r"\b(?:[\w-]+ \()?(?:6\d|[789]\d|1\d\d|sixty|seventy(?:-five)?|eighty|ninety|one hundred(?: and \w+)?)\)? days (?:after|from|of|following|net|end)\b"
+OFF = r"(?:deduct\w*|with(?:hold|held)\w*|takes? off|taken off)"
+MARK = r"\b(?:trade[- ]?marks?|marks?|brands?|logos?|names?)\b"
+PLACE = r"\b(?:in|into|within|for)\b.{0,20}\b(?:territor\w+|regions?|countr\w+|markets?|area)\b"
+MADE = r"\b(?:recipes?|formula(?:s|e|tions?)?|process (?:sheets?|descriptions?|instructions?)|(?:manufacturing|production) (?:instructions?|know-?how|documents?|drawings?|process\w*))\b"
+FULL = r"(?:\b(?:full|whole|entire)\b.{0,30}\b(?:price|credit|value|refund|amount)\b|\bat the [\w ]{0,20}\bprice\b|\bplus \d|\b1\d\d ?" + PCT + r"|\bcredited in full\b)"
+FREE_PRICE = r"^(?!.*\b(?:if|when|as soon as)\b).*\b(?:may|can|free to)\b.{0,10}\b(?:give|offer|grant|sell|charge|agree)\b"  # "may give others a lower price" promises nothing
+# name, row of the playbook, the words, words beside them that make it fair, who is hurt, rows of TRADE that say the same
+HURTS = [
+    ("The own shop or a whole market is closed", "P", rf"\b(?:{SELLS}|company)\b(?:(?!\band (?!its|their)).){{0,60}}?\b(?:shall|will|may|must|does|do|can|agrees?|undertakes?)\b (?:not|never)\b(?: to\b)?(?:,[^,]{{0,50}},)?(?: (?:itself|directly|indirectly|or|actively|knowingly)\b){{0,4}} "
+     rf"(?:sell|offer|supply|deliver|market|distribute|ship|provide)\b.{{0,120}}?(?:{PLACE}|\b(?:other than|except|only) (?:to|through|via|by) (?:the )?{BUYS}\b)|"
+     rf"\b(?:{SELLS}|company)\b.{{0,40}}\b(?:refrains?|abstains?|waives?|gives? up)\b.{{0,40}}\b(?:sales|selling)\b|\bsales\b.{{0,60}}{PLACE}.{{0,30}}\breserved (?:to|for) (?:the )?{BUYS}\b|"
+     rf"\b(?:{SELLS}|company)\b.{{0,40}}\bsells?\b.{{0,80}}\b(?:only|solely|exclusively) (?:to|through|via) (?:the )?{BUYS}\b",
+     r"\b(?:except|other than|save|apart from|unless|but)\b(?:(?!includ)[^.;]){0,80}\bown\b.{0,25}\b(?:shops?|stores?|sites?|customers|sales)\b|\b(?:may|can|is free to|remains free to|keeps?)\b(?! not)[^.;]{0,60}\b(?:own|itself|direct(?:ly)?|existing|present)\b|"
+     r"\bown\b.{0,40}\b(?:remains?|stays?) (?:free|open|allowed|possible)\b|\b(?:customers|shops) (?:named|listed) in\b|\bpersonal data\b|\bbelow\b.{0,30}\bprice|\bdiscounts?\b|\bprices in\b|\b(?:unsafe|defective|faulty)\b|\blater than\b|\bwithout (?:a |an )?(?:written )?orders?\b", "supplier", "B"),
+    ("A target, but no duty to buy", "P", r"\btargets?\b(?! dates?).{0,160}(?:\bnot (?:an? )?(?:\w+ ){0,2}?(?:oblig\w+|binding|duty|commit\w*|breach|good cause)\b|\bnon-?binding\b|\bno (?:right|obligation|duty|commitment)\b|\b(?:good faith|intent(?:ion)?|planning)\b)",
+     None, "supplier", "A"),
+    ("Sub-dealers without asking", "P", rf"\b(?:{BUYS}|it|they) {MAY}.{{0,30}}\b(?:appoint|use|engage|name)\b.{{0,20}}\bsub-? ?(?:distribut\w+|deal\w+|agents?|resell\w+|licen[cs]ees?)\b|\bsub-? ?(?:distribut\w+|deal\w+|agents?|resell\w+)\b.{{0,20}}\b(?:may|can) be (?:appointed|used|named|engaged)\b",
+     r"\bonly\b|^(?!.*\bwithout\b.{0,25}\b(?:consent|approval|permission|agreement|asking)\b).*\b(?:consent|approval|permission|agreed)\b", "supplier", ""),
+    ("Money taken off by itself", "Q", rf"\b{OFF}\b.{{0,80}}\b(?:each|every|all)\b.{{0,12}}\b(?:invoices?|payments?|orders?)\b|\b(?:each|every|all) (?:invoices?|payments?)\b.{{0,60}}\b{OFF}\b|"
+     rf"(?:\b{OFF}\b|\ballowances?\b|\d ?{PCT}).{{0,120}}\bwhether or not\b|\d ?{PCT}.{{0,160}}\bdeduct\w*\b.{{0,40}}\b(?:payments?|invoices?)\b",
+     r"\bif\b.{0,60}\bwithin\b|\bpaid within\b|\b(?:early|prompt)\b|\bcash discount\b|\btax(?:es)?\b|\bcommission\b|\bcredit notes?\b|\bservice credits?\b|\bdeposit\b|\bdown payment\b|\bundisputed\b", "supplier", ""),
+    ("Any claim is set off", "Q", rf"\b{MAY}.{{0,30}}(?:\b(?:set[- ]?off|offset)\b.{{0,60}}|\bdeduct (?:any|all)\b.{{0,20}})\b(?:claims?|amounts?|sums?|debts?|anything)\b",
+     r"\bundisputed\b|\bnot (?:in )?(?:disputed?|doubt)\b|\b(?:confirmed|acknowledged|accepted|agreed)\b|\bcourt\b|\bonly\b|\b(?:either|each|both|neither) part", "other", ""),
+    ("Goods come back at the full price or more", "R", rf"(?:\b(?:buys?|purchases?|takes?) back\b|\brepurchase\w*|\bbuy-?back\b|\bunsold\b|\bnot (?:been )?sold\b|\bremaining stock\b).{{0,240}}?{FULL}",
+     rf"\b(?:less|minus)\b|\b[1-9]?\d(?:[.,]\d+)? ?{PCT} of\b|\b{SELLS} (?:{MAY}|has an option to) (?:buy|purchase|take|repurchase)|\bif (?:the )?{SELLS}\b.{{0,20}}\b(?:ends|terminates)\b|\bstays? with\b|"
+     r"\b(?:does|do|shall|will|is|are) not (?:have to |be )?(?:buy|bought|take|taken|sent|repurchase)", "supplier", ""),
+    ("The other side registers the brand", "S", rf"\b(?:{BUYS}|it|they) (?:{MAY}|shall|will).{{0,60}}\b(?:register|apply for|file)\b|{MARK}.{{0,60}}\bregistered\b.{{0,40}}\b(?:in the name of|by|for) (?:the )?{BUYS}\b|\b{BUYS}\b.{{0,15}}\b(?:owns?|becomes? the owner of)\b.{{0,40}}\b(?:trade[- ]?marks?|brands?|logos?)\b",
+     rf"\b(?:not|never|neither)\b.{{0,40}}\bregist|\bin the name of (?:the )?{SELLS}\b|\b{SELLS}'s name\b|\bon behalf of\b|\bfor the account of\b|\bregister (?:for|with|an? (?:account|warranty))\b", "supplier", "G"),
+    ("Recipes or the way of making it are handed over", "S", rf"\b(?:{SELLS}|it|they)\b.{{0,60}}\b(?:hands? over|discloses?|delivers?|gives?|provides?|transfers?|makes? available|deposits?|places?)\b.{{0,80}}{MADE}|"
+     rf"\b(?:if|when|where|in case)\b.{{0,80}}\b(?:cannot|can not|fails?|unable|late)\b.{{0,120}}\b(?:hands? over|discloses?|delivers?|gives?|provides?|transfers?)\b.{{0,60}}\b(?:source code|moulds?|design files)\b",
+     rf"\bnot\b.{{0,30}}\b(?:hand|disclos|deliver|give|provide)|\breturns?\b|\b{BUYS}'s\b.{{0,20}}{MADE}|{MADE} (?:of|from) (?:the )?{BUYS}\b|\brecipe (?:cards?|ideas?|leaflets?|books?|booklets?|suggestions?)\b|\bauthorit(?:y|ies)\b|\blaw requires\b|\blist of\b", "supplier", "CN"),
+    ("Lowest price promise", 7, r"\b(?:sells?|offers?|gives?|grants?|charges?|agrees?)\b.{0,40}\b(?:anybody|anyone|somebody|others?|another|third part\w+)\b.{0,50}\b(?:lower|better|cheaper|more favou?rable)\b.{0,15}\b(?:prices?|terms|conditions|rates?)\b|"
+     r"\b(?:lower|better|cheaper|more favou?rable)\b.{0,15}\b(?:prices?|terms)\b.{0,30}\bto (?:anybody|anyone|another|any other|others)\b|\b(?:guarantees?|warrants?|promises?|gets?|receives?|pays?|is given)\b.{0,40}\b(?:best|lowest) prices?\b(?! for)",
+     FREE_PRICE + r"|\bno right\b|\bnot have to\b", "supplier", ""),
+    ("Slow payment", 4, rf"\b(?:pays?|paid|payments?|payable|due(?! to)|settles?|settled)\b.{{0,60}}{SLOW}|\bpayment terms?\b.{{0,20}}\b(?:6\d|[789]\d|1\d\d) days\b|\binvoices?\b.{{0,40}}{SLOW}|\b(?:pays?|paid|payable|due(?! to))\b.{{0,30}}\b(?:two|three|four|five|six|[2-6])\)? months (?:after|from|of)\b.{{0,40}}\b(?:invoice|deliver\w*|receipt|arrival|sale)\b",
+     r"\b(?:unpaid|not paid|overdue|reminder|refund\w*|deposit|interest)\b|\bmay (?:end|terminate|cancel)\b", "supplier", ""),
+    ("The price is held for more than a year", 7, rf"\b(?:prices?|fees?|rates?)\b.{{0,80}}\b(?:fixed|firm|frozen|unchanged|stay the same|not (?:be )?(?:chang|rais|increas|ris)\w*)\b.{{0,50}}(?:{OVER_A_YEAR}|(?P<term>\bterm\b|\bduration\b))|"
+     rf"\bnot (?:raise|increase|change)\b.{{0,30}}\b(?:prices?|fees?|rates?)\b.{{0,50}}(?:{OVER_A_YEAR}|(?P<term2>\bterm\b|\bduration\b))|\b(?:guarantees?|holds?|keeps?)\b.{{0,20}}\bprices?\b.{{0,50}}\bfor\b.{{0,10}}(?:{OVER_A_YEAR})", r"\bindex\w*|\binflation\b|\bunless\b", "supplier", ""),
+    ("It renews for years at a time", 5, rf"\b(?:renew\w*|extend\w*|prolong\w*)\b(?:(?!unless|notice).){{0,50}}\b(?:for|by|of)\b(?:(?!unless|notice).){{0,40}}?(?:{LONG}|(?P<term>\b(?:same|equal|identical)\b.{{0,15}}\b(?:period|term|length|duration)\b))",
+     r"\b(?:may|can|option)\b.{0,20}\b(?:renew|extend|prolong)", "bound", ""),
+]
+HURTS = [(n, row, re.compile(p, re.I), re.compile(f, re.I | re.S) if f else None, side, same) for n, row, p, f, side, same in HURTS]
+SIDE = {"They pay when they like it": "supplier", "Slow payment": "supplier", "Lowest price promise": "supplier", "Short time to complain": "buyer", "Late is allowed": "buyer"}  # said beside these in a contract about goods
+GOODS = re.compile(r"\b(?:distributor|dealer|reseller|importer|wholesaler|sales agent|goods|products)\b", re.I)
+NO_DUTY = re.compile(r"\b(?:forecasts?|volumes?|quantit\w+)\b.{0,160}(?:\bnot (?:an? )?(?:\w+ ){0,2}?(?:oblig\w+|binding|duty|commit\w*)\b)|\b(?:not obliged|no (?:obligation|duty)|not bound|not required) to (?:buy|purchase|order)\b", re.I)
+KEEPS_IT_FAIR = re.compile(r"\b(?:end|ends|terminate|withdraw|loses?|lapses?|falls away)\b.{0,40}\bexclusiv|\bexclusiv\w+.{0,40}\b(?:ends?|lapses?|falls away|is lost)\b", re.I)
+LEAVES = re.compile(rf"\b(?:(?P<s>{SELLS})|(?P<b>{BUYS})|(?P<all>(?:either|each|both|any) (?:party|parties|side)|a party))\b.{{0,30}}\b(?:may|can|is entitled to|has the right to)(?! not)\b.{{0,20}}\b(?:end|terminate|cancel|leave)\b(?P<rest>.*)", re.I)
+MUST_STAY = re.compile(rf"\b(?:(?P<s>{SELLS})|(?P<b>{BUYS})|(?P<all>neither party))\b.{{0,15}}\b(?:may|can|shall|cannot|has no right to)\b(?: not)?\b.{{0,15}}\b(?:end|terminate|cancel|leave)\b(?P<rest>.*)", re.I)
+FREELY = re.compile(r"\bat any time\b|\b(?:any|no|a) reason\b|\bwithout (?:cause|giving)\b|\bwhenever\b|\bat will\b|\bfor convenience\b|\bwith .{0,25}\b(?:days|weeks|months)'? (?:written |prior )?notice\b|\bdo(?:es)? (?:so|the same) too\b", re.I)
+FOR_A_REASON = re.compile(r"\bonly\b|\b(?:breach|insolven\w+|bankrupt\w*|good cause|important reason)\b", re.I)
 ANNEX = re.compile(r"^\W*(annex|schedule|exhibit|appendix|attachment)\s+([A-Z]|\d+)\b[\s:.\-]*(.*)$", re.I)
 EMPTY = re.compile(r"\b(?:none|nothing|n/a|tbd|not applicable|intentionally (?:left )?blank)\W*$|\bhanded over separately\b|\bto be (?:agreed|added|confirmed|defined|completed|attached)\b|\[[^\]]{0,40}\]\W*$", re.I)
 MONTHS = "january february march april may june july august september october november december".split()
@@ -153,6 +211,74 @@ def first_end(paras) -> tuple[date, int] | None:
             except ValueError:
                 continue
     return ends.pop() if len(ends) == 1 else None
+
+
+def one_sided_ending(sentences) -> dict:
+    """Who may leave freely and who only for a reason. {"free": {side: (line, sentence)}, "bound": the same}. An order is not the contract."""
+    out = {"free": {}, "bound": {}}
+    for n, s in sentences:
+        stays = re.search(r"\b(?:may|can|shall) not\b|\bcannot\b|\bno right to\b", s, re.I) and MUST_STAY.search(s)
+        m = stays or LEAVES.search(s)
+        if not m or re.match(r"\W*(?:\w+\W+){0,2}orders?\b", m["rest"]):
+            continue
+        why = stays or FOR_A_REASON.search(m["rest"])
+        kind = "bound" if why else "free" if FREELY.search(m["rest"]) else ""
+        for side in ("supplier", "buyer") if m["all"] else ("supplier",) if m["s"] else ("buyer",):
+            if kind and not (kind == "bound" and m["all"]):  # a serious breach ends it for both, that takes nothing away
+                out[kind].setdefault(side, (n, s))
+    return out
+
+
+def who_is_hurt(paras) -> tuple[list, dict]:
+    """Passages in supply, distribution and agency contracts with the side they hurt. Then how each side can leave."""
+    split = [(n, [s for s in re.split(r"(?<=[.;])\s+(?=[A-Z(\"\u201c])", t) if s.strip()]) for n, t in paras]
+    text = " ".join(t for _, t in paras)
+    goods, exclusive = GOODS.search(text), re.search(r"(?<!not )(?<!non-)\b(?:exclusive|sole)\b(?! (?:property|rights?|remed\w+|jurisdiction|ownership|trader|discretion))", text, re.I)
+    long_term = any(rx.search(s) for name, rx, _ in DANGER if name == "Long first term" for _, ss in split for s in ss if not re.search(r"\bconfidential|\bsecret|\brenew|\bextend", s, re.I))
+    leave = one_sided_ending([(n, s) for n, ss in split for s in ss])
+    bound = next((x for x, y in (("supplier", "buyer"), ("buyer", "supplier")) if x in leave["bound"] and x not in leave["free"] and y in leave["free"]), None)
+    out = []
+    for name, row, rx, fair, side, same in HURTS:
+        for n, ss in split:
+            if len(" ".join(ss).split()) <= 4:
+                continue
+            for k, s in enumerate(ss):
+                two = " ".join(ss[k:k + 2])
+                m = rx.search(s)
+                if name in ("A target, but no duty to buy", "Goods come back at the full price or more", "Money taken off by itself") and not m:
+                    m = rx.search(two)  # "Goods not sold may be sent back. The Maker credits the full price."
+                    s = two if m else s
+                if name.startswith("The price is held") and not m and re.search(r"[.;]\s+(?:They|These|It)\b", two):
+                    m = rx.search(two)  # "See the list for all prices. They stay the same for three years."
+                    s = two if m else s
+                if name.startswith("A target"):
+                    m = m or exclusive and (NO_DUTY.search(s) or NO_DUTY.search(two))
+                    s = two if m and (NO_DUTY.search(two[len(s):]) or not (rx.search(s) or NO_DUTY.search(s))) else s
+                    if m and (not (goods or re.search(r"\b(?:volume|quantit\w+|sales|buy|purchase|order)", two, re.I)) or KEEPS_IT_FAIR.search(two) and not re.search(r"\bno right\b", two, re.I)):
+                        continue
+                if not m or fair and fair.search(two):
+                    continue
+                if name.startswith("It renews") and re.search(r"\bconfidential|\bsecret", " ".join(ss[:k + 1]), re.I):
+                    continue
+                if name.startswith("A target") and re.search(r"\b(?:not|non-?) ?exclusive\b", text, re.I):
+                    continue
+                if "registers" in name and not (goods and re.search(MARK, s, re.I)):
+                    continue
+                if not long_term and any(v for g, v in m.groupdict().items() if g.startswith("term")):
+                    continue
+                who = side
+                if side == "other":
+                    who = "buyer" if re.search(rf"\b{SELLS} (?:\w+ )?{MAY}", s, re.I) else "supplier"
+                elif name.startswith("Money taken") and re.search(rf"\b{SELLS} (?:may |shall )?{OFF}", s, re.I):
+                    who = "buyer"
+                elif side == "bound":
+                    who = bound or "both"
+                out.append((name, row, n, s if len(s) <= 420 else s[:420] + " [...]", who, same))
+                break
+    if bound:
+        (a, free), (b, only) = leave["free"]["buyer" if bound == "supplier" else "supplier"], leave["bound"][bound]
+        out.append(("One side can leave at any time, the other only for a reason", 6, f"{a} and {b}" if a != b else a, f"{free} {only}"[:420], bound, ""))
+    return out, leave
 
 
 def empty_annexes(paras) -> list[tuple[int, str]]:
@@ -469,20 +595,36 @@ def main(argv=None) -> int:
     ends_given, said = ends, set()
     if not ends and (guess := first_end(paras)):
         ends = guess[0]
+    hurt, leave = who_is_hurt(paras)
+    uneven = [x[2] for x in hurt if x[0].startswith("One side can leave")]
+    goods = any(GOODS.search(t) for _, t in paras)
     for name, rx, row in DANGER:
         for n, t in paras:
+            if name == "Lowest price promise" and re.match(FREE_PRICE, t, re.I):
+                continue
+            if name == "One side can leave at any time" and (uneven or len(leave["free"]) == 2):
+                continue  # said below with the other side of it, or both may leave
             if (m := next((x for x in rx.finditer(t) if not (name == "No limit" and re.search(r"(?i)\bintent\b|gross negligence", sentence(t, x)))), None)) and not (len(t.split()) <= 4 and not t.rstrip().endswith(".")):  # a headline says nothing yet
                 hits += 1
-                said.add((SAME.get(name), n))
-                print(f'  {name} (row {row} of the playbook), line {n}\n    "{sentence(t, m)}"')
+                said |= {(SAME.get(name), n), (name, n)}
+                side = f". Bad for the {SIDE[name]}" if goods and name in SIDE else ""
+                print(f'  {name} (row {row} of the playbook), line {n}{side}\n    "{sentence(t, m)}"')
     if not hits:
         print("  none of the known words. That does not make the contract good.")
+    hurt = [x for x in hurt if (x[0], x[2]) not in said]
+    if hurt:
+        print("\nWHO IS HURT? Which side are you?")
+        for name, row, n, quote, who, same in hurt:
+            said |= {(x, n) for x in same}
+            print(f'  {name} (row {row} of the playbook), line {n}. Bad for {"both sides" if who == "both" else "the " + who}\n    "{quote}"')
+        hits += len(hurt)
     trade = [(name, row, n, sentence(t, m)) for name, rx, row in TRADE for n, t in paras if (m := rx.search(t)) and len(t.split()) > 4 and (row, n) not in said]
     blank = empty_annexes([p for p in paras if isinstance(p[0], int)])  # a footnote is not what stands on an annex
     if trade or blank:
         print("\nGOODS, DISTRIBUTION, SERVICES OR WORK TO ORDER")
         for name, row, n, quote in trade:
-            print(f'  {name} (row {row} of the playbook), line {n}\n    "{quote}"')
+            side = f". Bad for the {SIDE[name]}" if goods and name in SIDE else ""
+            print(f'  {name} (row {row} of the playbook), line {n}{side}\n    "{quote}"')
         for n, t in blank:
             print(f'  An annex that says nothing (row C of the playbook), line {n}. What should stand on it?\n    "{t[:200]}"')
         hits += len(trade) + len(blank)

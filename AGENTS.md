@@ -56,7 +56,7 @@ The paths `scripts/` and `references/` below are inside `skills/contracts-manage
 6. **A date presses?** A way past it, never on a term you just called bad. If they say no: what to hold, what to trade.
 7. **For the lawyer:** three questions at most.
 
-Positions, usual figures with dates and words to send: `references/positions-playbook.md` (15 clauses, A to O for goods, commission,
+Positions, usual figures with dates and words to send: `references/positions-playbook.md` (15 clauses, A to S for goods, dealers,
 an agency, work to order). It is written for the seller: turn it round for a buyer.
 
 | Also | Open |

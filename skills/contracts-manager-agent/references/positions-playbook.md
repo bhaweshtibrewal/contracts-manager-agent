@@ -49,6 +49,10 @@ The script names them by letter.
 | M | Which paper wins | The main agreement wins | The annexes win: then the friendly first part is worth nothing. Rules only an annex has still stand, delete them one by one | "If documents contradict each other, the main agreement takes priority over the annexes." |
 | N | Your code, your shares | They get the code only if you go bankrupt, at their cost. They are told about a new owner | Their yes is needed for an investor, or they get the code when somebody buys in | "`<You>` tell `<them>` about a new owner. No rights in the source code arise." |
 | O | Your goods in their hands: consignment, commission, storage, repair | They pay your share for what is lost, stolen or damaged with them. A lower price only after your yes. Commission of what the buyer paid. Paid within 15 to 30 days, they pay the way back | They answer for nothing. They may lower the price and take their share of the full one: work out what is left for you at the lowest price. No word on when or how unsold goods come back | "`<They>` pay `<you>` the agreed share for goods that are lost, stolen or damaged while in their care." "The commission is `<n>` percent of the price the buyer paid. A price below `<amount>` needs the written yes of `<you>`." |
+| P | Exclusive for them, targets for you | You keep your own shop and today's customers. One country, one year. They lose it when they buy less than a fixed number. Sub-dealers after your yes | You may not sell in whole markets, their targets bind nobody and others may sell it without asking you | "`<You>` may go on selling through the own shop and to the customers in Annex `<x>`. If `<they>` buy less than `<n>` in a year, the exclusivity ends." |
+| Q | Money taken off your invoice | An agreed sum against receipts, up to a limit. Only undisputed claims are set off | A share comes off each invoice, whether or not anything happened. Any claim they name is set off. Work out what is left of your price | "`<They>` may set off only claims that are undisputed or decided by a court. Nothing else is taken off an invoice." |
+| R | Goods they did not sell | They keep them, or you take back good stock at half the price for a short time | You pay the full price or more, also at the end. Count it for a whole year of orders: that sum could end you | "Goods that were not sold stay with `<them>`. At the end `<you>` may buy back good stock at the price paid less `<n>` percent." |
+| S | Your name and your recipe | They use the name for selling, until the last day. You register it. Recipes stay with you | They register your name in their own, or get recipes and process sheets when you are late. Then they can go on without you | "All marks for the products are registered by `<you>`. `<They>` do not register them or anything like them. Recipes are not handed over." |
 
 **Read these four together:** first term, minimum, exclusivity and price. Each looks fine alone. Together they say how much money you owe if it
 does not sell. A first contract of 24 months is long: ask for 12, with 3 months notice. Does a limit on liability "not apply" to the very sections you would
@@ -81,7 +85,7 @@ Short, so that the other side can say yes the same day. Put your own names in `<
 
 ## Give and take
 
-Name everything that could hurt, one line each, the important ones first: 1, 9, 4, then 3 and 10. With goods or work to order: C, B, A first.
+Name everything that could hurt, one line each, the important ones first: 1, 9, 4, then 3 and 10. With goods or work to order: C, B, A first. As a supplier of goods: S, R, P first.
 About three of them you hold. The rest you can trade:
 
 | They want | Ask for |

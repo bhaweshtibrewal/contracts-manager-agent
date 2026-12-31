@@ -441,3 +441,166 @@ def test_white_and_very_small_text_is_said():
     white = style("S", '<w:color w:val="FFFFFF"/>', "character")
     back = '<w:p><w:r><w:rPr><w:rStyle w:val="S"/><w:color w:val="000000"/></w:rPr><w:t>Seen.</w:t></w:r></w:p>'
     assert "WHITE" not in run(word(LONG + back, styles=white), name="c.docx")[1]
+
+
+# --- supply, distribution and agency: who is hurt, 31 December 2026 --------------------------------------------
+S, B = "Bad for the supplier", "Bad for the buyer"
+
+
+def hit(text, name, side, why=""):
+    code, out = run(text + FILL)
+    line = next((x for x in out.splitlines() if x.strip().startswith(name + " (row")), "")
+    assert code == 1 and line.endswith(side), (text, name, side, out)
+
+
+def quiet(*texts):
+    for text in texts:
+        out = run(text + FILL)[1]
+        assert "WHO IS HURT" not in out, (text, out)
+
+
+def test_your_own_shop_and_whole_markets():
+    name = "The own shop or a whole market is closed"
+    for text in ("The Maker shall not sell the Goods in the Territory other than to the Dealer.",
+                 "While this contract runs, Brewery will not offer or deliver Beer to any person in the Region. This includes its own web shop.",
+                 "The Principal may not market the Goods in Norway or Iceland except through the Agent.",
+                 "For two years after the end the Vendor shall not supply Goods to any customer in the Territory, directly or through others.",
+                 "The Seller agrees not to sell Goods in the Territory, whether online or in shops."):
+        hit(text, name, S)
+    quiet("The Maker shall not appoint another dealer in the Territory. The Maker may still sell through its own web shop.",
+          "The Maker shall not sell the Goods in the Territory other than to the Dealer and through its own web shop.",
+          "The Dealer does not sell the Goods outside the Territory.", "The Maker does not sell personal data of customers in the Territory.",
+          "The Maker shall not sell the Goods in the Territory below the list price.")
+
+
+def test_targets_that_bind_nobody():
+    name = "A target, but no duty to buy"
+    for text in ("The yearly targets show what the parties hope for and do not oblige the Dealer to buy.", "Volume targets are only a statement of intent.",
+                 "Missing the sales target is not a breach.",
+                 "The Dealer is the exclusive dealer for the Goods. The Dealer has no obligation to purchase any quantity."):
+        hit(text, name, S)
+    quiet("Forecasts are not binding on either party.", "The Buyer is not obliged to order a minimum quantity.", "If the Dealer misses the target in two years running, the Maker may end the exclusivity.",
+          "The target is not binding. If it is missed, the exclusive right ends.")
+
+
+def test_deductions_that_come_by_themselves():
+    name = "Money taken off by itself"
+    for text in ("The Dealer deducts 4 % from each invoice for advertising.", "An allowance of 2 % for losses applies, whether or not anything is lost.",
+                 "The Maker pays 5 % of the invoiced value towards promotion. The Dealer deducts it from its payment.", "From every payment a flat 3 % is withheld for returns."):
+        hit(text, name, S)
+    quiet("The Buyer may deduct 2 % if it pays within 10 days.", "The Gallery deducts its commission of 30 % from each payment.", "Tax that the law requires is deducted from each payment.",
+          "A credit note for goods that were sent back is deducted from the next invoice.", "The deposit is deducted from the last invoice.")
+
+
+def test_goods_that_come_back_at_the_full_price():
+    name = "Goods come back at the full price or more"
+    for text in ("Goods not sold after six months may be sent back. The Maker credits the full price.", "When the contract ends the Maker takes back the stock at the purchase price plus 15 %.",
+                 "The Maker shall repurchase unsold goods at 105 % of the landed cost.", "The Dealer may return unsold goods at the cost of the Maker against a full refund."):
+        hit(text, name, S)
+    quiet("The Maker buys back unsold goods in new condition at 60 % of the price paid.", "At the end the Maker may buy back the stock at the price paid.", "Faulty goods are sent back and the full price is credited.",
+          "Unsold pieces are sent back at the cost of the Shop.", "The Maker takes back unsold goods at the price paid less 40 %.", "If the Maker ends this contract without a reason, it buys back the stock at the price paid.")
+
+
+def test_the_other_side_registers_the_brand():
+    name = "The other side registers the brand"
+    for text in ("The Dealer can register the name and the logo in Wales as its own.", "The Agent is entitled to apply for trade marks for the Goods in the Territory.",
+                 "The mark QUOLLBERRY is registered in the name of the Dealer."):
+        hit(text, name, S)
+    quiet("The Dealer shall not register the name or logo.", "The Dealer may register the trade mark only in the name of the Maker.", "The Dealer registers the Goods with the food authority.",
+          "The Maker may register its brand in the Territory.", "Neither party may register the trade marks of the other.")
+
+
+def test_recipes_and_process_sheets():
+    name = "Recipes or the way of making it are handed over"
+    for text in ("If the Maker cannot deliver in 20 days, it hands over the recipes so that somebody else can make the Goods.", "The Producer shall disclose its formulations and process sheets to the Buyer.",
+                 "If the Supplier is late by more than a month, the Supplier delivers the source code to the Customer."):
+        hit(text, name, S)
+    quiet("The Maker does not have to hand over recipes.", "The Producer returns the recipes of the Customer at the end.", "The Producer hands over the Customer's recipes at the end.", "The Contractor hands over the source code with each delivery.",
+          "The Maker provides recipe cards for the shops.", "The Maker discloses the recipe to a food authority where the law requires it.")
+
+
+def test_best_price_set_off_and_slow_payment_in_other_words():
+    for text in ("If the Maker gives anyone else a lower price, the Dealer pays that price too.", "The Maker guarantees the Dealer the best price at all times.", "If the Maker grants another dealer better terms, they apply here as well."):
+        hit(text, "Lowest price promise", S)
+    quiet("The Maker is free to offer other dealers lower prices.", "The Dealer may sell at a lower price.")
+    for text in ("The Dealer may set off all its claims against what it owes.", "The Buyer is entitled to offset all amounts it believes are owed."):
+        hit(text, "Any claim is set off", S)
+    hit("The Seller may set off any claim against the deposit.", "Any claim is set off", B)
+    quiet("The Dealer may set off only claims that are undisputed.", "The Dealer may not set off claims.", "Either party may set off any claim.")
+    for text in ("The Dealer pays 75 days after the end of the quarter.", "Each bill is payable ninety days after the goods were unpacked.", "The Dealer pays for the goods within three months after delivery."):
+        hit(text, "Slow payment", S)
+    for text in ("The Dealer pays the goods 30 days after delivery.", "The Maker may end this contract when an invoice for goods is unpaid 90 days after a reminder."):
+        assert "Slow payment" not in run(text + FILL)[1], text
+
+
+def test_one_side_may_leave_and_the_other_only_for_a_breach():
+    name = "One side can leave at any time, the other only for a reason"
+    hit("9.1 The Dealer may end this contract at any time with 45 days' notice.\n9.2 The Maker may end it only for a serious breach.", name, S)
+    hit("The Buyer may terminate this Agreement without cause. The Seller may terminate only if the Buyer is insolvent.", name, S)
+    hit("The Supplier may cancel the agreement for any reason with 30 days notice. The Buyer may cancel the agreement only for material breach.", name, B)
+    for fair in ("The Dealer may end this contract at any time with 45 days' notice. The Maker may end it at any time with 45 days' notice.", "Either party may end this contract with 60 days notice. The Maker may end it at once only for a serious breach.",
+                 "The Dealer may end this contract only for a serious breach. The Maker may end it only for a serious breach."):
+        quiet(fair)
+        assert "One side can leave" not in run(fair + FILL)[1], fair
+
+
+def test_a_renewal_as_long_as_a_long_first_term_and_a_price_held_for_years():
+    name = "It renews for years at a time"
+    long = "This contract runs for three years. It is extended by another three years each time unless a party gives 90 days notice."
+    hit(long, name, "Bad for both sides")
+    hit(long + " The Dealer may end this contract at any time with 30 days notice. The Maker may end it only for a serious breach.", name, S)
+    hit("The first term is 36 months. It is extended for the same period unless a party gives 90 days notice.", name, "Bad for both sides")
+    quiet("This contract runs for twelve months and renews for further periods of twelve months each unless a party gives 60 days notice.", "The first term is one year. It is extended for the same period.")
+    for text in ("Prices are fixed for 18 months.", "The Maker shall not raise the prices during the first two years.", "This contract runs for four years. Prices do not change during the term."):
+        hit(text, "The price is held for more than a year", S)
+    quiet("Prices are fixed for twelve months.", "Prices are fixed for 24 months and follow the consumer price index each January.", "This contract runs for one year. Prices are fixed for the term.")
+
+
+def test_others_may_sell_it_without_asking_you():
+    name = "Sub-dealers without asking"
+    hit("The Dealer may appoint sub-dealers without telling the Maker.", name, S)
+    hit("The Distributor may appoint sub-distributors. It names them once a year.", name, S)
+    quiet("The Dealer may appoint sub-dealers with the written consent of the Maker.", "The Dealer shall not appoint sub-dealers.", "The Dealer may appoint sub-dealers only after the Maker has agreed in writing.")
+
+
+def test_more_ways_to_say_the_same():
+    for text, name in (("The Vendor undertakes to refrain from direct sales in the Region.", "The own shop"), ("All sales of the Goods in the country are reserved to the Dealer.", "The own shop"),
+                       ("Maker shall sell the Goods in the Territory exclusively through the Dealer.", "The own shop"), ("The sales targets are non-binding.", "A target"),
+                       ("The Agent becomes the owner of the trade marks for the Goods in the Territory.", "The other side"), ("The Dealer receives the lowest price of all buyers.", "Lowest price"),
+                       ("Payment for the goods is made 100 days after receipt.", "Slow payment"), ("Payment terms for the goods: 90 days.", "Slow payment"), ("The Maker holds the prices for three years.", "The price is held"),
+                       ("Sub-dealers may be named by the Dealer without a word to the Maker.", "Sub-dealers"),
+                       ("The Dealer can end this contract whenever it likes. The Maker has no right to end it early except for a serious breach.", "One side can leave at any time, the other"),
+                       ("See the price list for all prices. They stay the same for 30 months.", "The price is held")):
+        out = run(text + FILL)[1]
+        assert re.search(rf"^  {name}.*\. {S}$", out, re.M), (text, out)
+
+
+def test_fair_words_that_look_alike():
+    quiet("The Maker shall not sell the Goods in the Territory through another dealer. Its own web shop stays open.", "The Maker is not liable for goods that the Dealer sells in the Territory.",
+          "The Maker does not supply Goods that are unsafe in the market of the Buyer.", "The Agent has no power to sign for the Principal and may not offer discounts in the Territory.",
+          "The sales target is not binding on either party. This contract is not exclusive.", "The Buyer deducts 2 % from each invoice paid within 8 days.", "The Buyer may register a warranty for the Goods on the website of the brand.",
+          "The Maker provides a list of allergens for each recipe.", "The Maker shall never deliver later than 10 days after the order within the country.",
+          "What is confidential stays secret for five years. This is extended for three years if a party asks.", "The Buyer may extend this contract for two years by a letter.")
+    for text, name in (("The Maker may give another customer a lower price for larger quantities.", "Lowest price"), ("The goods are paid 14 days after delivery. Complaints reach the Maker within 90 days after delivery.", "S"),
+                       ("The Buyer may cancel an order at any time before dispatch.", "One side"), ("All registrations of the brand belong to the Maker.", "Accounts")):
+        assert not re.search(rf"^  {name}.*\(row", run(text + FILL)[1], re.M), text
+
+
+def test_a_fair_distribution_contract_is_left_alone():
+    quiet("""1.1 The Maker appoints the Dealer to sell the Goods in Wales. The Maker keeps its own web shop and its present customers.
+2.1 The Dealer buys at least 200 cases a year. If it buys less, the Maker may appoint others.
+3.1 This contract starts on 1 May 2027 and runs for twelve months. It renews for twelve months at a time unless a party gives 60 days notice.
+4.1 Prices are fixed for twelve months. After that the Maker may change them once a year with 90 days notice.
+5.1 Invoices are paid within 30 days of the invoice date. Only undisputed claims may be set off.
+6.1 The Dealer uses the name of the Goods for selling them. It does not register it.
+7.1 Faulty goods are credited in full. Goods that were not sold stay with the Dealer.
+8.1 Either party may end this contract with 90 days notice, or at once for a serious breach.
+9.1 The recipes stay with the Maker.
+""")
+
+
+def test_a_paper_that_is_not_about_goods_reads_as_before():
+    out = run("Invoices for the hosting are paid within ninety (90) days of receipt." + FILL)[1]
+    assert "Slow payment (row 4 of the playbook), line 1\n" in out, out
+    out = run("The Dealer pays for the goods within ninety (90) days of receipt of the invoice." + FILL)[1]
+    assert "Slow payment (row 4 of the playbook), line 1. Bad for the supplier\n" in out, out

@@ -4,6 +4,11 @@ All notable changes to Contracts manager are listed here. Versions follow semant
 
 ## Unreleased
 
+- New: `clause_check.py` reads supply, distribution and agency contracts and says who a passage hurts: "Bad for the supplier" or "Bad for the buyer". It names a closed own shop or market, targets with no duty to buy, sub-dealers without asking, money taken off each invoice, set-off of any claim, goods that come back at the full price, the brand or the recipes in the other side's hands, a price held for more than a year and a renewal for years at a time.
+- New: it sets side by side that one side may leave at any time and the other only for a reason. When both may leave, it says nothing any more.
+- New: slow payment and a lowest price promise are found in more words, such as "75 days after delivery".
+- Fixed: false alarms. "May give another customer a lower price", 90 days to complain and an order that can be cancelled before it is sent are not called dangerous any more.
+- New: rows P to S in `references/positions-playbook.md` for a supplier of goods, with words to send.
 - Fixed: `scripts/check_draft.py` held the limit of one numbered field against another one ("Field 7" against "Field 8").
 - New: `clause_check.py` names a clause by which nobody answers for loss, theft or damage of your goods. Lost profit and indirect loss, which both sides often leave out, are not meant.
 - New: it knows goods on commission or consignment and asks five questions: who sets the price, commission on which price, who pays for loss, when you are paid, who pays the way back. Row O of `references/positions-playbook.md` has the position.
