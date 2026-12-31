@@ -384,7 +384,7 @@ def test_the_same_passage_is_said_once():
 
 def test_more_plain_ways_to_say_it():
     hit("freelance", "The Designer works for no other studio while this runs.", "general 3", "the Designer")
-    hit("creator", "The Creator takes no other brand on board, and has no other sponsors, until June.", "general 3", "the Creator")
+    hit("creator", "The Creator takes no other brand on board until June.", "general 3", "the Creator")
     hit("freelance", "Copyright passes to the Client with each file, even when the bill is not settled.", "freelance 3")
     for text, name in (("The Client decides alone whether the drawings are accepted.", "One side decides alone (row 6"),
                        ("The Designer holds the Client harmless against all claims of others, without any limit.", "You answer for every claim, with no limit (row 3")):
