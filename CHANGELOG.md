@@ -4,6 +4,9 @@ All notable changes to Contracts manager are listed here. Versions follow semant
 
 ## Unreleased
 
+- Changed: the mail to the other side has one demand for each number, with its new words. No long table of clauses goes with it.
+- Changed: no fee or rule that nobody named. Your margin, loss and stock stay out of the mail.
+- Changed: a text to send is filled in from your files. There is one version of it. At most one blank is left, named above the text.
 - New: `scripts/check_draft.py` holds the finished text against your files before you see it: names, long numbers, dates, sums, quotes and addresses. What is in none of your files it lists as the agent's own. In a folder it opens only .txt, .md, .csv, .html, .eml, .json and .docx files, nothing whose name or folder starts with a dot and no link to a file elsewhere. It prints which files it has read. It does not see what is missing or whether the advice is good.
 - Fixed: in a Word file a line break, a tab or a fixed hyphen between two words was lost, so "90 days" could be read as one word and a clause was missed.
 - Fixed: `clause_check.py` now reads footnotes, endnotes, page heads and text boxes of a Word file. Every other part with words, pictures, comments and inserted files it names as NOT READ. It reads the main text that the file itself names and stops when that is not clear. Text moved away in a tracked change no longer counts.

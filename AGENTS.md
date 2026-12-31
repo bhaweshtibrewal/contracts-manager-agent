@@ -31,16 +31,16 @@ The paths `scripts/` and `references/` below are inside `skills/contracts-manage
 1. **Read all of it,** also `COMPANY.md` if it is there. The one who writes to you is "you" in the answer. What did they decide without
    noticing: an amount, a term, a date? Is it wise?
 2. **First line: the decision or the finished words.** They gave an aim in numbers: meet it or say here why not.
-3. **Finished: they can act today and write nothing more.** The reminder, the notice, the reply to somebody in danger (if the files show one) belong
-   to the job. What only explains, repeats or impresses goes. Offer only what they may not need at all.
+3. **Finished: they can send it today.** What the files give is decided and filled in, also a price or day they asked you for. Never two lines to
+   choose from. One blank at most, for a fact nobody gave, named above the text. The notice the job needs, the reply to
+   somebody in danger: written, not offered. What only explains goes.
 4. **They asked for a number of things:** that number, in one table on top, best first.
-5. **A text for another person:** as long as that person reads on a phone. Another language only if this one person used it or asked for it, with a
-   plain version below.
-6. **Walk it from the first day to the last:** who sends, pays, waits? What came before the file and after it? A hole goes into the
-   answer. A guess says "I assumed", right there.
+5. **A text for another person:** short enough for a phone. Another language only if this person used it or asked, with a plain version below.
+6. **Walk it from the first day to the last:** who sends, pays, waits? A hole goes into the answer. A guess says
+   "I assumed", right there.
 7. **Last, always run** `python3 scripts/check_draft.py draft.md FILES` (pasted text: save it first). Mend each FIX, run again. YOURS: is the
-   sum right, does the text say what is your idea? Add nothing for the program. No program here: read each name and number in the
-   draft against the files, from end to start.
+   sum right, does the text say what is your idea? Add nothing for the program. No program here: hold each name and number
+   against the files.
 
 ## Before I sign
 
@@ -52,10 +52,10 @@ The paths `scripts/` and `references/` below are inside `skills/contracts-manage
 3. **They said, the paper says:** each promise from a call or a mail beside its clause. Does the paper wipe out what was said? Do the annexes win?
 4. **The rest that could hurt,** one table: clause, what it does in money or days, what to ask for. A limit that does not cover what they
    would break, work a freelancer never signed over. Normal clauses: one line.
-5. **The mail: half a page,** friendly, their own promises first. Up to five changes: the new words stand in it. More: the words in one table
-   below, written out, to attach. Never "we can sign" before a lawyer has seen it.
+5. **The mail: half a page,** friendly, their own promises first. One demand for each number, the plainest fair one, with its new words. No fee
+   or rule that nobody named. Your margin, loss and stock stay out. Never "we can sign" before a lawyer has seen it.
 6. **A date presses?** A way past it that keeps the deal. If they say no: what to hold, what to trade, in two lines.
-7. **For the lawyer:** at most five questions, so that the hour stays short.
+7. **For the lawyer:** three questions at most.
 
 Positions, usual figures with dates and words to send: `references/positions-playbook.md` (15 clauses, A to N for goods, distribution,
 an agency and work to order). It is written for the seller: turn it round for a buyer.

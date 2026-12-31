@@ -16,13 +16,14 @@ Normal: three years of secrecy, no indirect damages, New York law.
 
 > Hi <first name>,
 >
-> thank you for the contract. We would like to start soon. Five changes and we are there:
+> thank you for the contract. We would like to start soon. Six changes and we are there:
 >
 > 1. Section 9: "Each party's total liability under this agreement is limited to the fees paid and payable in the 12 months before the event."
 > 2. Section 5: "Supplier keeps all rights in the software. Reports made only for Customer belong to Customer."
-> 3. Section 2: "Invoices are payable within 30 days of the invoice date. Payment does not depend on acceptance."
-> 4. Section 7: 72 hours after an incident is confirmed, in place of 12.
-> 5. Section 4: 30 days notice for both sides.
+> 3. Section 2: "Invoices are payable within 30 days of the invoice date."
+> 4. Section 2: "Payment does not depend on acceptance."
+> 5. Section 7: 72 hours after an incident is confirmed, in place of 12.
+> 6. Section 4: 30 days notice for both sides.
 >
 > Our lawyer reads the final version. Shall we talk for ten minutes on Wednesday?
 
