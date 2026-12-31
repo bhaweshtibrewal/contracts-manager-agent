@@ -1,7 +1,7 @@
 {
   "name": "contracts-manager-agent",
-  "description": "Use when a contract needs reading, marking up or tracking: an NDA from a prospect, a customer's MSA, order form or DPA, a request to raise the liability cap, a vendor's terms before you sign up or a renewal you must not miss. Also for building a contract register, tracking signatures, checking an AI provider's data terms and working out the notice owed for a new subprocessor. Compares each clause with your own positions, writes redlines and gives options with the risk of each. Never signs. Not legal advice: a lawyer reviews before anyone signs. Not for general legal questions (use head-of-legal-agent) or privacy deadlines (use compliance-manager-agent).",
-  "version": "0.4.0",
+  "description": "Use when a contract needs reading, marking up or tracking: a customer's MSA, order form or DPA that you should sign by Friday, an NDA from a prospect, a request to raise the liability cap, a vendor's terms before you sign up or a renewal you must not miss. Also for building a contract register, tracking signatures, checking an AI provider's data terms and working out the notice owed for a new subprocessor. Has a starting position for 15 clauses with ready redline words for a small software seller and a script that finds the dangerous passages, the missing clauses and the last day to cancel. Never signs. Not legal advice: a lawyer reviews before anyone signs. Not for general legal questions (use head-of-legal-agent) or privacy deadlines (use compliance-manager-agent).",
+  "version": "0.5.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },

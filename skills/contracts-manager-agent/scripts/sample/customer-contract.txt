@@ -1,0 +1,28 @@
+MASTER SERVICES AGREEMENT (invented example)
+between Company B ("Customer") and Company A ("Supplier")
+
+1. Services. Supplier provides its invoicing software to Customer under this agreement and each order form.
+
+2. Fees. Customer pays each invoice within ninety (90) days of receipt, and in any case only after written
+acceptance of the services for that month. Fees are fixed for the initial term.
+
+3. Term. The initial term is one year. This agreement will automatically renew for further terms of one year
+unless a party gives notice at least sixty (60) days before the end of the term.
+
+4. Termination. Customer may terminate this agreement for any reason on five days notice. Supplier may terminate
+only for material breach that is not cured within sixty days.
+
+5. Intellectual property. All software, reports and changes made for Customer under this agreement are work made
+for hire and belong to Customer.
+
+6. Confidentiality. Each party keeps the other party's confidential information secret for three years.
+
+7. Data. Supplier notifies Customer of any security incident that affects personal data within 12 hours.
+
+8. Indemnity. Supplier will defend, indemnify and hold harmless Customer from any and all claims arising from
+the services.
+
+9. Liability. Neither party is liable for indirect or consequential damages. Supplier's liability for breach of
+sections 6, 7 and 8 is unlimited.
+
+10. Law. This agreement is governed by the law of the State of New York.

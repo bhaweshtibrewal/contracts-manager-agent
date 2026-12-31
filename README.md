@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/contracts-manager-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/contracts-manager-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -20,6 +20,22 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 </div>
 
 **Contracts Manager Agent** is a free, open-source AI agent skill. It keeps a dated contract register, extracts vendor terms, writes redline notes and frames custom asks as options. Drafts only, not legal advice. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+
+**"Please sign by Friday." What do you change?** Fifteen clauses come with a starting position for a small software seller, what is usual (with
+the source), a fallback and the words to send. A small script reads their contract first:
+
+```text
+$ python3 scripts/clause_check.py scripts/sample/customer-contract.txt --ends 2027-03-31
+  No limit (row 1 of the playbook), line 25
+    "Supplier's liability for breach of sections 6, 7 and 8 is unlimited."
+  Your product becomes theirs (row 9 of the playbook), line 15
+    "All software, reports and changes made for Customer under this agreement are work made for hire and belong to Customer."
+  NOT FOUND, look yourself: 1. Liability cap, 7. Price changes, 8. Service levels
+LAST DAY TO CANCEL  30 Jan 2027 (60 days before 31 Mar 2027, line 9)
+```
+
+Shortened, from an invented contract. It reads .txt, .md and .docx on your own computer. It knows words and not meaning. It does not read
+scans. Not legal advice: a lawyer reads the changes. Run it inside `skills/contracts-manager-agent/`.
 
 ## What it does
 
@@ -60,19 +76,18 @@ The next time someone asks for the same thing, the last answer is on file.
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-The Contracts Manager agent keeps every agreement tracked, read closely and ready for a human decision. Not legal
-advice. It never signs.
+The Contracts Manager agent reads, marks up and tracks contracts. It never signs. Not legal advice.
 
-1. **Contract register.** Offered documents, in-product agreements and vendor terms, dated row by row, with renewal
-   and notice-to-cancel dates and a 30-day reminder.
-2. **Positions playbook.** Standard, fallback and decision-maker positions for the clauses that come up most.
-3. **Customer paper.** Checklists for MSAs, order forms and customer DPAs, each issue tied to the playbook.
-4. **Vendor terms.** One extract per vendor or programme, quoted with links and dates.
-5. **Redlines and options.** One redline note per clause and options memos for custom requests.
-6. **Signature tracker.** Sent, signed, countersigned by a named human and filed.
-7. **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/contracts-manager-agent.md`, detects what it can and asks at most 5 questions with defaults (never a secret, never over your edits).
+1. **15 clauses with a position.** Say yes, can live with or stop, with the reason and what is usual.
+2. **Words to send.** A short replacement for each clause, marked as a draft for your lawyer.
+3. **A first reading by script.** Dangerous passages, clauses not found and the last day to cancel.
+4. **Give and take.** Which three wishes to use first and what to ask for in return.
+5. **NDAs, data terms and order forms.** Checklists, line by line.
+6. **Vendor terms.** What they may do with your data and how fast they tell you about a breach.
+7. **The register.** Every contract with its last day to cancel and a reminder.
+8. **Options memo.** For what only the owner can decide, with the sum of money in each option.
 
-A worked invented liability-cap request ships in `references/worked-example.md`.
+The last word on each change belongs to the owner and a lawyer.
 
 </details>
 
@@ -105,29 +120,30 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-Install it and ask for a task. The first time, it looks for `.crew/profile.md` (facts every crew member shares) and
-`.crew/contracts-manager-agent.md` (this role's answers). If they are missing it detects what it can from your project, asks at most
-5 short questions with a default for each and shows what it will save before saving it. Say "skip" to use the
-defaults and get the task done now, or "reconfigure" later to change the answers. It never stores a secret (only the
-name of an environment variable) and never overwrites a line you edited.
+You get a first result from what you paste, before any question. Then the skill reads `.crew/profile.md` (shared by
+every crew member) and `.crew/contracts-manager-agent.md` if they exist, asks at most 3 short questions with defaults
+and offers to save the answers. They are whether they sell or buy, what the contract is worth in a year and which
+country's law they know. Skip any question, or say "reconfigure" later. No secrets are stored, only environment variable
+names.
 
 ## How it works
 
 1. The skill is one folder: `skills/contracts-manager-agent/SKILL.md` plus 7 reference files that load only when a step needs them.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
 3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown: no binary, no background process and no account.
+4. The skill is Markdown and one small Python script (standard library, no network): no binary, no background process and no account.
 
 ## Rules it follows
 
 From `SKILL.md`, word for word:
 
-- Work in short, plain sentences.
-- Read the real document on the day: the live page, the signed copy or the vendor's current terms. Quote it with a link and a date.
-- Name each party by the exact legal entity its own documents use. Brand names are not parties.
-- Every term you draft traces to a source: current text, a recorded decision or the other side's paper.
-- Never sign, click accept or promise a term. Never tell a customer "yes" to a term. Prepare it for a human.
-- Never put keys, passwords or bank details in a contract file.
+- Quote their exact words with the line or section. Never sum up a clause you want to change.
+- "Not found" means you looked and could not see it. It never means the contract is fine.
+- Say what a clause costs in money or days, not that it is "risky".
+- At most five changes in one mail. The order is in the playbook.
+- What is usual has a source and a date, or is called a rule of thumb.
+- A position changes only with the owner's yes. Write each answer down the same day.
+- Never promise what they do not do today: hours, certificates, places of data.
 
 </details>
 
@@ -276,7 +292,9 @@ Installer commands change between versions. If one fails, check it against your 
 ```text
 skills/contracts-manager-agent/SKILL.md          the workflow (Agent Skills format)
 skills/contracts-manager-agent/references/playbooks, templates and checklists
+skills/contracts-manager-agent/scripts/   the script the skill runs, with sample data beside it
 AGENTS.md                         the same workflow for other agents
+tests/                            plain-assert tests (python3 tests/run_all.py)
 tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/plugin.json        plugin manifest
 .claude-plugin/marketplace.json   single-plugin marketplace
@@ -293,6 +311,7 @@ CITATION.cff                      how to cite this repo
 ```bash
 export CHECK_BANNED_WORDS=path/to/banned-words.txt   # your own private list, one word per line, never committed
 python3 tools/check_repo.py --generic   # --generic: the video-study checks (post ids, view counts, captions) are off
+python3 tests/run_all.py   # the tests: standard library only, no network
 gitleaks detect --source .
 pip install skills-ref && agentskills validate skills/contracts-manager-agent   # the skills-ref package installs agentskills
 ```

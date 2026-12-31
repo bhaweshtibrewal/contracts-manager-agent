@@ -2,6 +2,15 @@
 
 All notable changes to Contracts manager are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New: `references/positions-playbook.md` is filled. 15 clauses with a starting position for a small software seller, what is usual with
+  its source, a fallback and words to send. Before, it held placeholders. Sources read on 31 December 2026.
+- New: `scripts/clause_check.py` finds dangerous passages, names clauses it could not find and counts back the last day to cancel.
+- New: the worked example marks up a customer's own contract.
+- Changed: a founder without a lawyer in the house is the default. A lawyer still reads each change before anybody signs.
+- `SKILL.md` is shorter and gives a first result before it asks anything.
+
 ## v0.4.0
 
 - The worked example is corrected: what it says now follows from its own numbers and sources.
