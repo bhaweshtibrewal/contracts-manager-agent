@@ -8,16 +8,21 @@ anything and it is not legal advice.
     python3 clause_check.py their-contract.txt --ends 2026-12-31     also counts back the last day to cancel. Without --ends it takes
                                                                      the start day and the length when the contract names both
 
-It does NOT see: scanned pages, words in other documents the contract points to, contracts in another language than English, a
+In a Word file it also reads footnotes, endnotes, page heads and text boxes. What it cannot read there (pictures, comments, inserted files) it
+names as NOT READ. Hidden characters are taken out before it searches and it says where they were.
+
+It does NOT see: scanned pages, letters of another alphabet that look like ours, words in other documents the contract points to, contracts in another language than English, a
 clause written in words it does not know. "Not found" means look yourself, not "it is missing".
-Exit code: 0 all 15 found and no dangerous words, 1 something to read, 2 nothing was read.
+Exit code: 0 all 15 found, no dangerous words, everything read and nothing hidden, 1 something to read, 2 nothing was read.
 """
 from __future__ import annotations
 
 import argparse
 import re
 import sys
+import unicodedata
 import zipfile
+import zlib
 from calendar import monthrange
 from datetime import date, timedelta
 from pathlib import Path
@@ -152,39 +157,156 @@ class Stop(Exception):
     """Nothing was read. The message says what to fix."""
 
 
-def paragraphs(path: Path) -> list[tuple[int, str]]:
+# Characters nobody sees that are no control or format characters: fillers, an empty braille sign, variation selectors
+FILLER = "\u034f\u115f\u1160\u17b4\u17b5\u180b\u180c\u180d\u180f\u2800\u3164\uffa0" + "".join(map(chr, [*range(0xFE00, 0xFE10), *range(0xE0100, 0xE01F0)]))
+FILLER = dict.fromkeys(map(ord, FILLER))
+HARMLESS = {0xAD, 0xFE0E, 0xFE0F}  # a place where a word may break, the two looks of a symbol: taken out, not worth a warning
+# Raised numbers, fractions and numbers in circles stay as they are and stand alone: "30\u00b2 days" must not become 302 days
+ALONE = re.compile("([\u00b2\u00b3\u00b9\u00bc-\u00be\u2070-\u2079\u2080-\u2089\u2150-\u215f\u2189\u2460-\u249b\u2120\u2122]+)")
+
+
+def clean(text: str) -> str:
+    """One line without hidden characters or terminal codes, so a contract cannot write lines of this report."""
+    return "".join(c for c in " ".join(text.split()) if c.isprintable())
+
+
+def tidy(text: str) -> tuple[str, int]:
+    """The text in plain letters as somebody reads it and how many hidden characters were in it."""
+    hidden = sum(1 for c in text if ord(c) not in HARMLESS and (ord(c) in FILLER or not c.isspace() and unicodedata.category(c) in ("Cf", "Cc")))
+    text = clean(text.translate(FILLER))
+    text = "".join(f" {x} " if k % 2 else unicodedata.normalize("NFKC", x) for k, x in enumerate(ALONE.split(text)))
+    return clean(text.replace("\u2010", "-").replace("\u2011", "-").translate(FILLER)), hidden
+
+
+def local(node) -> str:
+    return node.tag.rsplit("}", 1)[-1] if isinstance(node.tag, str) else ""
+
+
+def word_paragraphs(root) -> list[tuple[int, str, bool]]:
+    """Every paragraph of one part of a Word file: number, text, is some of it hidden. A text box inside a paragraph is its own one."""
+    out, count = [], 0
+
+    def walk(node, buf):  # buf: [the pieces, hidden]
+        nonlocal count
+        for x in node:
+            kind = local(x)
+            if kind == "p":
+                count += 1
+                n, mine = count, [[], False]
+                walk(x, mine)
+                out.append((n, "".join(mine[0]), mine[1]))
+            elif kind == "t":
+                buf[0].append(x.text or "")
+            elif kind in ("br", "cr", "tab", "ptab", "sym"):
+                buf[0].append(" ")
+            elif kind == "noBreakHyphen":
+                buf[0].append("-")
+            elif kind == "AlternateContent":  # the same box for a new and for an old Word: the second only where it differs
+                said, before = set(), set()
+                for y in x:
+                    at, piece = len(out), [[], False]
+                    walk(y, piece)
+                    out[at:] = [p for p in out[at:] if p[1] not in before]
+                    before |= {t for _, t, _ in out[at:]}
+                    if (inline := "".join(piece[0])) not in said:
+                        said.add(inline)
+                        buf[0].append(inline)
+                    buf[1] = buf[1] or piece[1]
+            elif kind not in ("pPr", "rPr", "sectPr", "moveFrom", "delText"):  # taken away in a tracked change: moveFrom, delText
+                if kind == "r" and any(local(z) == "vanish" and not {"0", "false", "off"} & set(z.attrib.values()) for y in x if local(y) == "rPr" for z in y):
+                    buf[1] = True
+                walk(x, buf)
+
+    walk(root, [[], False])
+    return sorted(out, key=lambda p: p[0])
+
+
+UNREAD = (KeyError, RuntimeError, OSError, EOFError, ValueError, zipfile.BadZipFile, zlib.error, ElementTree.ParseError)
+READ_TOO = re.compile(r"word/((?:foot|end)notes|(?:header|footer)\d*)\.xml")
+NO_TEXT = re.compile(r"(?i)(?:.*/)?_rels/.*|\[content_types\]\.xml|docProps/.*|customXml/.*|word/(?:theme/.*|fonts/.*|glossary/.*|styles\w*|settings|webSettings|fontTable|numbering|people|"
+                     r"comments(?:Extended|Ids|Extensible))(?:\.\w+)?|.*/")
+MOST = 50_000_000
+
+
+def word_part(z: zipfile.ZipFile, name: str):
+    if z.getinfo(name).file_size > MOST:
+        raise Stop("the document is too large.")
+    raw = z.read(name)
+    if b"<!DOCTYPE" in raw.replace(b"\0", b"") or b"<!ENTITY" in raw.replace(b"\0", b""):
+        raise Stop("the document holds an XML entity, which a normal contract never does.")
+    return word_paragraphs(ElementTree.fromstring(raw))
+
+
+def read_word(path: Path):
+    """The numbered paragraphs of a Word file and the names of the parts that hold more and were not read."""
+    unread = []
+    try:
+        with zipfile.ZipFile(path) as z:
+            found = word_part(z, "word/document.xml")
+            names, seen = sorted(set(z.namelist()) - {"word/document.xml"}), set()
+            for name in names:
+                if m := READ_TOO.fullmatch(name):
+                    try:
+                        more = [p for p in word_part(z, name) if p[1].strip()]
+                    except (Stop, *UNREAD):
+                        unread.append(name)
+                        continue
+                    if (m[1].startswith("header") or m[1].startswith("footer")) and tuple(t for _, t, _ in more) in seen:
+                        continue  # each section repeats its page head
+                    seen.add(tuple(t for _, t, _ in more))
+                    found += [(f"{n} of {'the ' if 'notes' in name else ''}{m[1]}", t, h) for n, t, h in more]
+                elif not NO_TEXT.fullmatch(name):
+                    unread.append(name)
+    except UNREAD:
+        raise Stop("this is not a readable .docx file. Save it again from your editor.") from None
+    pictures = [x for x in unread if x.startswith("word/media/")]
+    unread = [clean(x.removeprefix("word/"))[:60] for x in unread if x not in pictures]
+    unread = unread[:12] + ([f"{len(unread) - 12} more parts"] if len(unread) > 12 else [])
+    return found, unread + ([f"{len(pictures)} picture{'s' * (len(pictures) > 1)}"] if pictures else [])
+
+
+def paragraphs(path: Path):
+    """The paragraphs with their line and, as whole sentences, what a reader has to know about what was not read or was hidden."""
     if not path.is_file():
         raise Stop(f"file not found: {path}")
+    out, buf, start, hidden, veiled, unread = [], [], 1, {}, [], []
     if path.suffix.lower() == ".docx":
-        ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-        try:
-            with zipfile.ZipFile(path) as z:
-                if z.getinfo("word/document.xml").file_size > 50_000_000:
-                    raise Stop("the document is too large.")
-                raw = z.read("word/document.xml")
-            if b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
-                raise Stop("the document holds an XML entity, which a normal contract never does.")
-            root = ElementTree.fromstring(raw)
-        except (zipfile.BadZipFile, KeyError, ElementTree.ParseError):
-            raise Stop("this is not a readable .docx file. Save it again from your editor.") from None
-        # deleted text of tracked changes sits in w:delText and is left out
-        return [(n, t) for n, p in enumerate(root.iter(ns + "p"), 1) if (t := "".join(x.text or "" for x in p.iter(ns + "t")).strip())]
-    if path.suffix.lower() not in (".txt", ".md", ".text", ""):
+        found, unread = read_word(path)
+        for n, text, veil in found:
+            text, k = tidy(text)
+            if k:
+                hidden[n] = k
+            if text:
+                out.append((n, text))
+                if veil:
+                    veiled.append(n)
+    elif path.suffix.lower() not in (".txt", ".md", ".text", ""):
         raise Stop(f"{path.suffix} is not read here. Copy the text of the contract into a .txt file.")
-    raw = path.read_bytes()
-    text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", "replace")
-    out, buf, start = [], [], 1
-    for n, line in enumerate(text.splitlines() + [""], 1):
-        if line.strip() and not (buf and re.match(r"\s*(?:\d+(?:\.\d+)*[.)]?|[A-Z]\d{1,2}[.:)]|\([a-z]\)|#+)\s+\S", line)):
-            start = start if buf else n
-            buf.append(line.strip())
-            continue
+    else:
+        raw = path.read_bytes()
+        text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", "replace")
+        for n, line in enumerate(text.splitlines() + [""], 1):
+            line, k = tidy(line)
+            if k:
+                hidden[n] = k
+            if line and not (buf and re.match(r"(?:\d+(?:\.\d+)*[.)]?|[A-Z]\d{1,2}[.:)]|\([a-z]\)|#+)\s+\S", line)):
+                start = start if buf else n
+                buf.append(line)
+                continue
+            if buf:
+                out.append((start, " ".join(buf)))
+            buf, start = ([line], n) if line else ([], n)
         if buf:
             out.append((start, " ".join(buf)))
-        buf, start = ([line.strip()], n) if line.strip() else ([], n)
-    if buf:
-        out.append((start, " ".join(buf)))
-    return out
+    lines = lambda ns: ", ".join(map(str, list(ns)[:10])) + (" and more" if len(ns) > 10 else "")  # noqa: E731
+    notes = []
+    if unread:
+        notes.append(f"NOT READ, look yourself: {', '.join(unread)}.")
+    if hidden:
+        notes.append(f"HIDDEN CHARACTERS: {sum(hidden.values())} taken out, line {lines(hidden)}. They can hide a word from a search or speak to an AI. Look there in the original.")
+    if veiled:
+        notes.append(f"HIDDEN TEXT: Word does not show some words in line {lines(veiled)}. They are read here. Ask why they are hidden.")
+    return out, notes
 
 
 def say(d: date) -> str:
@@ -206,17 +328,20 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     try:
         ends = date.fromisoformat(a.ends) if a.ends else None
-        paras = paragraphs(Path(a.contract))
+        paras, notes = paragraphs(Path(a.contract))
         words = sum(len(t.split()) for _, t in paras)
         if words < 80:
             raise Stop(f"only {words} words found. A scan? Copy the text into a .txt file.")
     except ValueError:
-        print(f'NOTHING READ: --ends "{a.ends}" is not a date like 2026-12-31.')
+        print(f'NOTHING READ: --ends "{clean(a.ends)}" is not a date like 2026-12-31.')
         return 2
     except Stop as e:
-        print(f"NOTHING READ: {e}")
+        print(f"NOTHING READ: {clean(str(e))}")
         return 2
-    print(f"Read: {Path(a.contract).name}, {words} words, {len(paras)} paragraphs. Not legal advice.\n\nREAD THESE FIRST")
+    print(f"Read: {clean(Path(a.contract).name)}, {words} words, {len(paras)} paragraphs. Not legal advice.")
+    for note in notes:
+        print(note)
+    print("\nREAD THESE FIRST")
     hits = 0
     ends_given, said = ends, set()
     if not ends and (guess := first_end(paras)):
@@ -230,7 +355,7 @@ def main(argv=None) -> int:
     if not hits:
         print("  none of the known words. That does not make the contract good.")
     trade = [(name, row, n, sentence(t, m)) for name, rx, row in TRADE for n, t in paras if (m := rx.search(t)) and len(t.split()) > 4 and (row, n) not in said]
-    blank = empty_annexes(paras)
+    blank = empty_annexes([p for p in paras if isinstance(p[0], int)])  # a footnote is not what stands on an annex
     if trade or blank:
         print("\nGOODS, DISTRIBUTION, SERVICES OR WORK TO ORDER")
         for name, row, n, quote in trade:
@@ -239,9 +364,9 @@ def main(argv=None) -> int:
             print(f'  An annex that says nothing (row C of the playbook), line {n}. What should stand on it?\n    "{t[:200]}"')
         hits += len(trade) + len(blank)
     print("\nTHE 15 CLAUSES")
-    gone = []
+    gone = []  # a page head that says "confidential" is no clause
     for i, (name, rx) in enumerate(CLAUSES, 1):
-        where = [n for n, t in paras if rx.search(t) and (len(t.split()) > 6 or len(t.split()) > 3 and t.endswith("."))]
+        where = [n for n, t in paras if "header" not in str(n) and "footer" not in str(n) and rx.search(t) and (len(t.split()) > 6 or len(t.split()) > 3 and t.endswith("."))]
         if where:
             print(f"  {i:>2}. {name}: line {', '.join(map(str, where[:4]))}")
         else:
@@ -266,7 +391,7 @@ def main(argv=None) -> int:
     if ends_given and not renew:
         print("\nLAST DAY TO CANCEL  not found: no sentence speaks of renewal and notice.")
     print(f"\n{hits} dangerous passages, {15 - len(gone)} of 15 clauses found.")
-    return 1 if hits or gone else 0
+    return 1 if hits or gone or notes else 0
 
 
 if __name__ == "__main__":

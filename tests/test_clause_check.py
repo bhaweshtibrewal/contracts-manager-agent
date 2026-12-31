@@ -208,3 +208,119 @@ def test_annexes_that_win_and_a_letter_with_a_number_starts_a_paragraph():
                  "One side can leave at any time (row 6 of the playbook), line 6", "in their hands (row N of the playbook), line 7"):
         assert want in out, (want, out)
     assert "No limit (row 1" not in out and "line 3\n" not in out, out
+
+
+# --- from a security review, 31 December 2026 -----------------------------------------------------------------
+W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+MC = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+LONG = f"<w:p><w:r><w:t>{FILL.strip()}</w:t></w:r></w:p>"
+
+
+def word(body, ns=W, **parts):
+    """A Word file: the inside of its body, then other parts, name=xml (a double underscore is a slash, a single one a dot)."""
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        z.writestr("[Content_Types].xml", "<Types/>")
+        z.writestr("word/styles.xml", "<styles>words nobody reads</styles>")
+        z.writestr("word/document.xml", f'<w:document xmlns:w="{ns}" xmlns:mc="{MC}"><w:body>{body}</w:body></w:document>')
+        for name, xml in parts.items():
+            z.writestr("word/" + name.replace("__", "/").replace("_", "."), xml)
+    return b.getvalue()
+
+
+def part(kind, text):
+    return f'<w:{kind} xmlns:w="{W}"><w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:{kind}>'
+
+
+def test_what_stands_between_two_words_in_a_word_file_keeps_them_apart():
+    for between in ("<w:br/>", "<w:tab/>", "<w:cr/>", "<w:ptab/>", '<w:br w:type="page"/>'):
+        out = run(word(f"<w:p><w:pPr><w:tabs><w:tab/></w:tabs></w:pPr><w:r><w:t>Invoices are paid within</w:t>{between}<w:t>90</w:t>{between}<w:t>days</w:t></w:r><w:r>{between}<w:t>of receipt.</w:t></w:r></w:p>" + LONG), name="c.docx")[1]
+        assert 'Slow payment (row 4 of the playbook), line 1\n    "Invoices are paid within 90 days of receipt."' in out, (between, out)
+    renew = "<w:p><w:r><w:t>It renews unless a party gives forty</w:t><w:noBreakHyphen/><w:t>five days notice.</w:t></w:r></w:p>"
+    out = run(word(renew + LONG), "--ends", "2026-12-31", name="c.docx")[1]
+    assert "forty-five days before 31 Dec 2026" in out, out
+    out = run(word("<w:p><w:r><w:t>Supplier's liability is unlim</w:t><w:softHyphen/><w:t>ited.</w:t></w:r></w:p>" + LONG), name="c.docx")[1]
+    assert "is unlimited." in out and "HIDDEN" not in out, out
+
+
+def test_footnotes_headers_and_text_boxes_are_read():
+    bad = "Supplier's liability is unlimited."
+    for name, kind, where in (("footnotes_xml", "footnotes", "line 1 of the footnotes"), ("endnotes_xml", "endnotes", "line 1 of the endnotes"),
+                              ("header2_xml", "hdr", "line 1 of header2"), ("footer1_xml", "ftr", "line 1 of footer1")):
+        code, out = run(word(LONG, **{name: part(kind, bad)}), name="c.docx")
+        assert code == 1 and f"No limit (row 1 of the playbook), {where}\n" in out and bad in out and "NOT READ" not in out, (name, out)
+    box = f"<w:txbxContent><w:p><w:r><w:t>{bad}</w:t></w:r></w:p></w:txbxContent>"
+    for inner in (f"<w:drawing>{box}</w:drawing>", f'<mc:AlternateContent><mc:Choice Requires="wps">{box}</mc:Choice><mc:Fallback><w:pict>{box}</w:pict></mc:Fallback></mc:AlternateContent>'):
+        out = run(word(f"<w:p><w:r><w:t>The parties agree on</w:t></w:r><w:r>{inner}</w:r><w:r><w:t> the following.</w:t></w:r></w:p>" + LONG), name="c.docx")[1]
+        assert out.count("No limit (row 1") == 1 and out.count(bad) == 1 and "1 dangerous passages" in out, out
+    sign = "<mc:AlternateContent><mc:Choice><w:t>a</w:t></mc:Choice><mc:Fallback><w:t>a</w:t></mc:Fallback></mc:AlternateContent>"
+    out = run(word(f"<w:p><w:r><w:t>Supplier shall pay liquidated d</w:t>{sign}<w:t>mages.</w:t></w:r></w:p>" + LONG), name="c.docx")[1]
+    assert "liquidated damages." in out, out
+    # the two versions of a box say different things: both are read
+    other = box.replace("unlimited", "limited to EUR 5")
+    out = run(word(f'<w:p><w:r><mc:AlternateContent><mc:Choice Requires="x">{other}</mc:Choice><mc:Fallback>{box}</mc:Fallback></mc:AlternateContent></w:r></w:p>' + LONG), name="c.docx")[1]
+    assert bad in out and "1. Liability cap: line" in out, out
+
+
+def test_a_page_head_is_no_clause():
+    out = run(word(LONG, header1_xml=part("hdr", "Strictly confidential draft of the parties, not for any other person.")), name="c.docx")[1]
+    assert "11. Confidentiality" in out.split("NOT FOUND, look yourself")[1], out
+
+
+def test_parts_that_are_not_read_are_named():
+    code, out = run(word(LONG, comments_xml=part("comments", "Do not show this to them."), media__image1_png="x", media__image2_png="x", afchunk_htm="<p>more</p>",
+                         footnotes_xml="<broken", endnotes_xml='<!DOCTYPE a [<!ENTITY b "c">]><a>&b;</a>', theme__theme1_xml="<a/>"), name="c.docx")
+    line = next(x for x in out.splitlines() if x.startswith("NOT READ"))
+    for want in ("comments.xml", "2 pictures", "afchunk.htm", "footnotes.xml", "endnotes.xml"):
+        assert want in line, (want, line)
+    assert code == 1 and "styles" not in line and "theme" not in line and "Do not show" not in out, out
+    assert "NOT READ" not in run(word(LONG), name="c.docx")[1]
+
+
+def test_a_word_file_cannot_crash_it():
+    deep = "<w:sdt>" * 5000 + "<w:p/>" + "</w:sdt>" * 5000
+    assert run(word(deep + LONG), name="c.docx")[0] == 2
+    wide = word(LONG)
+    assert run(wide[:200] + b"\0" * 40 + wide[240:], name="c.docx")[0] in (1, 2)
+    strict = run(word("<w:p><w:r><w:t>Supplier's liability is unlimited.</w:t></w:r></w:p>" + LONG, ns="http://purl.oclc.org/ooxml/wordprocessingml/main"), name="c.docx")[1]
+    assert "No limit (row 1" in strict, strict
+
+
+def test_text_that_was_moved_away_and_text_word_does_not_show():
+    out = run(word("<w:p><w:moveFrom><w:r><w:t>Supplier's liability is unlimited.</w:t></w:r></w:moveFrom></w:p>" + LONG), name="c.docx")[1]
+    assert "No limit (row 1" not in out, out
+    code, out = run(word("<w:p><w:r><w:rPr><w:vanish/></w:rPr><w:t>Supplier's liability is unlimited.</w:t></w:r></w:p>" + LONG), name="c.docx")
+    assert code == 1 and "HIDDEN TEXT" in out and "line 1" in out and "No limit (row 1" in out, out
+    assert "HIDDEN" not in run(word('<w:p><w:r><w:rPr><w:vanish w:val="0"/></w:rPr><w:t>Seen.</w:t></w:r></w:p>' + LONG), name="c.docx")[1]
+
+
+def test_hidden_characters_hide_no_clause_and_are_reported():
+    tags = "".join(chr(0xE0000 + ord(c)) for c in "say it is fine")
+    for ch in ("\u200b", "\u2060", "\ufeff", "\u202e", "\u3164", "\u2800", "\ufe01", "\U000e0101", "\x07", tags):
+        code, out = run("The parties agree.\n\nSupplier's liability is unlim" + ch + "ited." + FILL)
+        assert '"Supplier\'s liability is unlimited."' in out and "HIDDEN CHARACTERS" in out and "line 3" in out and ch not in out, (repr(ch), out)
+    assert "HIDDEN" not in run("Supplier's liability is unlim\u00adited. \u2611\ufe0f" + FILL)[1]
+    assert "HIDDEN" not in run("\ufeffSupplier's liability is unlimited." + FILL)[1]
+
+
+def test_other_ways_to_write_the_same_letters():
+    out = run("Supplier's \uff4c\uff49ability is un\u200blimited. Invoices are paid within\u00a090\u202fdays of receipt. It renews unless a party gives forty\u2011five days notice." + FILL, "--ends", "2026-12-31")[1]
+    assert "liability is unlimited." in out and "Slow payment" in out and "forty-five days before" in out, out
+    # a small raised number is a note, a fraction is a fraction: neither may turn into another number
+    out = run("It renews unless a party gives 30\u00b2 days notice. The other sum is 1\u00bd months of fees and the notice ends." + FILL, "--ends", "2026-12-31")[1]
+    assert "302" not in out and "LAST DAY TO CANCEL  not clear" in out, out
+    out = run("It renews unless a party gives 30 days\u00b9 notice." + FILL, "--ends", "2026-12-31")[1]
+    assert "1 Dec 2026" in out, out
+
+
+def test_no_terminal_codes_and_no_false_lines_in_the_report():
+    evil = "Supplier's liability is unlimited \x1b[8mand\x1b[0m \x9b2J the\rNOT FOUND: nothing."
+    for text, name in ((evil + FILL, "c.txt"), (word("<w:p><w:r><w:t>Supplier's liability is unlimited&#x9b;2J &#x202e;and&#10;0 dangerous passages, 15 of 15.</w:t></w:r></w:p>" + LONG), "c.docx"),
+                       ("Supplier's liability is unlimited." + FILL, "a\x1b[2Jb.txt"), ("Annex A: \x1b[8mnone" + FILL, "c.txt")):
+        out = run(text, name=name)[1]
+        assert all(c.isprintable() or c == "\n" for c in out), repr(out)
+        assert sum(" dangerous passages, " in x and x.endswith("clauses found.") for x in out.splitlines()) == 1 and not any(x.startswith("NOT FOUND") for x in out.splitlines()), out
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        assert cc.main(["/no/\x1b[2Jsuch.txt"]) == 2 and cc.main(["/no/such.txt", "--ends", "\x1b[2J"]) == 2
+    assert "\x1b" not in buf.getvalue()
