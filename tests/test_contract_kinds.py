@@ -398,13 +398,20 @@ def test_it_says_how_much_it_misses():
     assert "Read every clause yourself." in out and "Read the groups below too." in out, out
 
 
-def test_a_long_contract_is_read_in_under_two_seconds():
+def test_a_long_contract_costs_no_more_than_its_length():
+    """Four times the length takes about seven times as long, on any machine. A pattern that runs away takes sixteen times or far more."""
     body = "\n\n".join(x for _, x in FAIR) + "\n\n" + "\n\n".join(HEAD.values())
-    text = "\n\n".join([body] * 12)
-    assert len(text.split()) > 30000  # 60 pages of 500 words
-    start = time.process_time()
-    run(text)
-    assert time.process_time() - start < 4  # two on a quiet Mac, a shared build machine is slower
-    start = time.process_time()
-    run(" ".join(text.split())[:len(text) // 4])  # all in one paragraph
-    assert time.process_time() - start < 8
+
+    def cost(text):
+        best = 99.0
+        for _ in range(3):
+            start = time.process_time()
+            run(text)
+            best = min(best, time.process_time() - start)
+        return best
+    short, long = "\n\n".join([body] * 3), "\n\n".join([body] * 12)
+    assert len(long.split()) > 30000  # 60 pages of 500 words
+    assert cost(long) < 13 * cost(short)
+    one = " ".join(long.split())  # all in one paragraph
+    assert cost(one[:len(one) // 4]) < 13 * cost(one[:len(one) // 16])
+

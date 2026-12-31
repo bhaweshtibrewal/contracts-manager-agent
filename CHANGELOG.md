@@ -2,6 +2,10 @@
 
 All notable changes to Contracts manager are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- Fixed: the speed test compares a long contract with a short one. Before it counted seconds and failed on a slow computer. The script is the same.
+
 ## v0.7.0
 
 - New: the last line says how much it can miss. In our own trial with new sentences it found 25 of 73 dangers at the first try, so read every clause yourself.
