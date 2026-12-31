@@ -2,6 +2,10 @@
 
 All notable changes to Contracts manager are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- Changed: when a contract is fair, the first line says that you can sign it, with one thing to watch at most and no mail with demands.
+
 ## v0.8.0
 
 - Fixed: the speed test compares a long contract with a short one. Before it counted seconds and failed on a slow computer. The script is the same.
