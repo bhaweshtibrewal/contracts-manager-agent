@@ -2,6 +2,15 @@
 
 All notable changes to Contracts manager are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- New: `scripts/check_draft.py` holds the finished text against your files before you see it: names, long numbers, dates, sums, quotes and addresses. What is in none of your files it lists as the agent's own. It does not see what is missing or whether the advice is good.
+- New: `clause_check.py` reads agency, freelance, licence and distribution contracts better: empty annexes, work that is never signed over, exclusive rights and the start day with the length.
+- New: rows A to N in `references/positions-playbook.md` for goods, distribution, an agency and work to order.
+- Changed: the answer starts with sign, not yet or no, then what can end the company. The mail to the other side is half a page.
+- Changed: `SKILL.md` is much shorter. There is no set-up any more. Company facts are read from `COMPANY.md`, settings of this agent from `.crew/`. Your old `.crew/profile.md` still counts.
+- Changed: the worked example is as short as the answer should be.
+
 ## v0.5.1
 
 - Fixed: `clause_check.py` gave a wrong last day to cancel when a term is written as "twenty-four (24) months". Lengths with a hyphen are read now, also for payment days and notice hours.

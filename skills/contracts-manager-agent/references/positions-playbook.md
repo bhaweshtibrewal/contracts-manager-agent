@@ -27,6 +27,32 @@ a large customer's own paper will ask for more. Rows without a figure are rules 
 | 14 | Handing the contract on | Either side, to whoever buys the company | They must be told | Only with their consent, also in a sale | It can stop the sale of your company | Rule of thumb |
 | 15 | Law and court | Yours | Theirs, when it is a known business law and the case can be heard by video | A country where you would need to hire a lawyer to read the first letter | The cost of the first letter decides who gives in | Delaware: 74 percent (2026). That says something about the companies in the report, not about you |
 
+## Goods, distribution, an agency or work to order
+
+A producer makes your product, a dealer sells it, an agency works for you or you build something for a customer. These rows come on top of the 15. All are rules of thumb.
+The script names them by letter.
+
+| Row | Clause | You can live with | Stop and think | Words to send |
+|---|---|---|---|---|
+| A | Minimum quantity | What you planned to order anyway, lower in the first year | More than your own plan, or a payment for what you did not order. Work out both: the money for the gap and the stock you cannot sell | "`<n>` batches in the first year and `<n>` in the second. No payment is due for quantities not ordered in the first year." |
+| B | Only from them or not for others | The products on the list, in one place and for a fixed time. Only while they reach a number | A whole kind of product, or customers you have today. Name each one it would hit | "This applies to the products in Annex `<x>` only." |
+| C | What you make, bring or improve | They get what they paid for. You keep what you had before and may use what you learned | Changes to your recipe, design or tool belong to them. The annex that protects your own things is empty | "`<You>` keep all rights in what is listed in Annex `<x>` and in every change to it, also after the end." Then fill the annex |
+| D | Time to complain | 10 to 15 working days, and hidden faults some days after they are found | Shorter than your own test takes | "Defects that could not be seen are reported within `<n>` working days after they are found." |
+| E | Late delivery | Dates are targets, and after `<n>` weeks you may cancel and get your money back | No date, and no way out | "If a delivery is more than four weeks late, `<you>` may cancel it and get back what was paid." |
+| F | Their price can move | Once a year, with proof. Above 5 percent you may leave | At any time while you are bound | "At most once a year, with 60 days notice. Above 5 percent `<you>` may end the agreement on that date." |
+| G | Accounts, pictures and texts | Set up in your name, they get access. Yours once each invoice is paid, also after the end | In their name, or you may use them only while you pay. On the last day you start from nothing | "All accounts are set up in the name of `<you>`. What `<they>` make belongs to `<you>` once it is paid." |
+| H | A share of your money | A share of the money they spend for you, with a limit you set each month | A share of all your sales, also of those they had no part in. Work it out with your own plan | "The fee under `<clause>` is not due." |
+| I | Silence | Two or three working days, and silence is a no | What you did not answer in time counts as your yes | "Nothing is published without the written yes of `<you>`." |
+| J | Leaving early | One to three months' notice after a trial time | All fees to the end of the term at once. Work out that sum for month four | "Either party may end this agreement with 30 days notice to the end of a month." |
+| K | Effort and liability | Effort instead of a result, when you can leave each month | Effort only, you are bound for a year and they pay almost nothing for a mistake | "The Agency is liable for its own fault up to the fees of twelve months." |
+| L | What was said | It counts when it stands in the contract or an annex | A clause that wipes out what they promised in a call or a mail. Put their words beside the paper | "`<The promise, in their own words>`" as a clause of its own |
+| M | Which paper wins | The main agreement wins | The annexes win: then the friendly first part is worth nothing. Rules only an annex has still stand, delete them one by one | "If documents contradict each other, the main agreement takes priority over the annexes." |
+| N | Your code, your shares | They get the code only if you go bankrupt, at their cost. They are told about a new owner | Their yes is needed for an investor, or they get the code when somebody buys in | "`<You>` tell `<them>` about a new owner. No rights in the source code arise." |
+
+**Read these four together:** first term, minimum, exclusivity and price. Each looks fine alone. Together they say how much money you owe if it
+does not sell. A first contract of 24 months is long: ask for 12, with 3 months notice. Does a limit on liability "not apply" to the very sections you would
+break? Then you have no limit. Who else made a part (a freelancer, a co-founder)? You can only give away what they signed over to you.
+
 ## Words to send
 
 Short, so that the other side can say yes the same day. Put your own names in `<...>`. **DRAFT until a lawyer in your country has read it.**
@@ -54,7 +80,8 @@ Short, so that the other side can say yes the same day. Put your own names in `<
 
 ## Give and take
 
-You have about three free wishes before the other side gets tired. Use them in this order: 1, 9, 4. Then 3 and 10. Trade the rest:
+Name everything that could hurt, one line each, the important ones first: 1, 9, 4, then 3 and 10. With goods or work to order: C, B, A first.
+About three of them you hold. The rest you can trade:
 
 | They want | Ask for |
 |---|---|

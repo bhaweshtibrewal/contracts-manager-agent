@@ -97,4 +97,114 @@ def test_worked_example_shows_what_the_script_prints():
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         assert cc.main([str(ROOT / "scripts/sample/customer-contract.txt"), "--ends", "2027-03-31"]) == 1
-    assert buf.getvalue().strip() in (ROOT / "references/worked-example.md").read_text()
+    block = re.search(r"```text\n\$ [^\n]*clause_check[^\n]*\n(.*?)```", (ROOT / "references/worked-example.md").read_text(), re.S)[1]
+    assert block.strip() and all(line in buf.getvalue().splitlines() for line in block.strip().splitlines()), block
+
+
+# --- goods, distribution and work to order, from a blind trial, 31 December 2026 ------------------------------
+DEAL = """DISTRIBUTION AGREEMENT
+
+1. Appointment
+1.1 Dealer buys the products in Schedule 1 from Maker only and does not sell products of other suppliers that serve the same purpose.
+2. Volume
+2.1 Dealer takes at least 1,200 units in each contract year. If Dealer orders less, it pays half of the price of the units not ordered.
+3. Price
+3.1 Maker may adjust the prices with 14 days written notice.
+4. Delivery
+4.1 Delivery dates are estimates and not binding.
+4.2 Claims about defects reach Maker within 5 days after delivery. After that the goods are deemed accepted.
+5. Designs
+5.1 Improvements to the products that Dealer suggests are the exclusive property of Maker.
+6. Duration
+6.1 This agreement starts on 1 May 2027 and runs for three (3) years.
+6.2 It is extended by 12 months each time, unless one party ends it in writing at least 4 months before the end.
+6.3 Either party may end it at once if the other goes bankrupt.
+7. Liability
+7.1 Dealer keeps Maker free from claims of third parties about the products. The liability of Maker is limited to EUR 5,000.
+7.2 This limit does not apply to section 5.
+8. Law
+8.1 Austrian law applies.
+
+Schedule 1: Products
+To be agreed.
+
+Schedule 2: Prices
+Unit A costs EUR 14.
+"""
+
+
+def test_a_distribution_contract_in_other_words():
+    code, out = run(DEAL)
+    for want in ("Minimum quantity (row A", "Only from them or not for others (row B", "becomes theirs (row C", "Short time to complain (row D", "Late is allowed (row E",
+                 "Their price can move (row F", "Long first term (row 5", "The limit has a hole (row 1", "An annex that says nothing (row C of the playbook), line 24"):
+        assert want in out, (want, out)
+    assert "3. Indemnity: line" in out and "5. Term and renewal: line" in out and "6. Ending it early: line" in out and "15. Law and court: line" in out, out
+    assert '"Schedule 2' not in out, out
+    assert code == 1
+
+
+def test_the_end_is_worked_out_when_the_contract_names_start_and_length():
+    out = run(DEAL)[1]
+    assert "LAST DAY TO CANCEL  30 Dec 2029 (4 months before 30 Apr 2030" in out and "worked out from the start day and the length" in out, out
+    out = run(DEAL, "--ends", "2031-04-30")[1]
+    assert "LAST DAY TO CANCEL  30 Dec 2030" in out and "worked out" not in out, out
+    out = run(DEAL.replace("starts on 1 May 2027", "starts on signature"))[1]
+    assert "CANCEL WINDOW  4 months" in out, out
+
+
+def test_a_headline_alone_is_no_finding():
+    assert "You may not work for others" not in run("7. Exclusivity\n\nThe parties like each other." + FILL)[1]
+
+
+def test_everyday_sentences_give_no_trade_finding():
+    for text in ("Exhibit A: Fees\nThe fee is 900 a month.", "Exhibit A: Fees\n\nThe fee is 900 a month.", "Annex 2 is part of this agreement.", "The courts of Vienna have exclusive jurisdiction.", "The software belongs to Supplier.", "Customer may change its contact person.", "The agreement runs for 12 months.",
+                 "Invoices are paid within 30 days.", "Supplier does not sell personal data.", "Confidentiality lasts for a period of two years after the end."):
+        code, out = run(text + FILL)
+        assert "GOODS, DISTRIBUTION" not in out and "0 dangerous passages" in out, (text, out)
+
+
+def test_the_playbook_has_each_letter():
+    book = (ROOT / "references/positions-playbook.md").read_text()
+    for _, _, row in cc.TRADE:
+        assert re.search(rf"^\| {row} \| ", book, re.M), row
+
+
+AGENCY = """SERVICE AGREEMENT between Studio Nord ("Agency") and a bakery ("Client")
+
+1.1 The Agency runs the Client's campaigns. Film and travel are charged at the Agency's price list as valid at the time.
+2.1 The monthly fee is EUR 900 plus VAT, payable in advance on the first day of each month.
+2.2 In addition the Agency receives 4 % of the Client's net sales.
+3.1 The Client approves posts within 24 hours. A post not answered within this time counts as approved.
+3.2 The Client names the Agency as its only provider for social media.
+4.1 Advertising accounts and tracking are set up in the name of the Agency.
+4.2 All pictures remain the property of the Agency. The Client may use them for as long as this agreement is running.
+5.1 The agreement starts on 1 February 2027 and is made for twelve months.
+5.2 It is extended by a further twelve months each time, unless one of the parties ends it in writing with a notice period of 90 days before the end of the term.
+5.3 If the Client ends the agreement early for any reason, the monthly fees up to the end of the running term are due at once.
+6.1 The Agency owes its effort, not a certain result.
+6.2 The Agency is liable only for intent and gross negligence, up to an amount of two monthly fees.
+7.1 There are no spoken side agreements.
+7.2 The law of Spain applies.
+"""
+
+
+def test_a_two_page_agency_contract():
+    code, out = run(AGENCY)
+    for want in ("Their price can move (row F", "A share of your money (row H", "Silence is a yes (row I", "Only from them or not for others (row B", "Accounts or data in their name (row G",
+                 "Your use ends with the contract (row G", "Leaving early costs the rest (row J", "They owe effort, not a result (row K", "They pay little when they fail (row K",
+                 "What was said does not count (row L", "LAST DAY TO CANCEL  2 Nov 2027 (90 days before 31 Jan 2028"):
+        assert want in out, (want, out)
+    assert "Breach notice in hours" not in out, out  # 24 hours to look at a post is no data breach
+    for n in ("1. Liability cap: line", "4. Payment terms: line", "6. Ending it early: line", "9. Who owns what: line"):
+        assert n in out, (n, out)
+    assert code == 1
+
+
+def test_annexes_that_win_and_a_letter_with_a_number_starts_a_paragraph():
+    code, out = run("2.3 If documents contradict each other, the annexes take priority over the main agreement.\n9.1 Each party is liable without limit for intent.\n7.2 This right is not exclusive.\n"
+                    "D4. Best price. No other customer gets a lower price for the same service.\nD10. Supplier does not provide such services to any other retailer.\n"
+                    "D12. The Customer may end any order at any time.\nD14. Supplier deposits the source code with a trustee." + FILL)
+    for want in ("The annexes win (row M of the playbook), line 1", "Lowest price promise (row 7 of the playbook), line 4", "row B of the playbook), line 5",
+                 "One side can leave at any time (row 6 of the playbook), line 6", "in their hands (row N of the playbook), line 7"):
+        assert want in out, (want, out)
+    assert "No limit (row 1" not in out and "line 3\n" not in out, out
