@@ -65,7 +65,8 @@ DANGER = [
     ("Your product becomes theirs", r"\bwork (?:made )?for hire\b|\b(?:supplier|provider|vendor|contractor|consultant) (?:hereby )?(?:irrevocably )?assigns?\b", 9),
     ("You may not work for others", r"(?<!not )(?<!non-)\bexclusiv(?:e|ity|ely)\b(?! (?:property|rights?|remed\w+|jurisdiction|ownership))|\bnon-?compet\w*|\bshall not (?:provide|offer|sell)\b.{0,60}\bcompetit\w+", 9),
     ("Lowest price promise", r"\bmost[- ]favou?red\b|\bno less favou?rable\b.{0,60}\b(?:price|pricing|terms)\b|\b(?:another|other|any) (?:customer|client|buyer)s?\b.{0,30}\blower prices?\b", 7),
-    ("One side decides alone", r"\b(?:sole|absolute) (?:and absolute )?discretion\b", 6),
+    ("One side decides alone", r"\b(?:sole|absolute) (?:and absolute )?discretion\b|\b(?:decides?|judges?|says?) (?:alone|on (?:its|his|her|their) own) (?:whether|if)\b.{0,60}\b(?:approved?|approval|accept\w*|satisf\w+|good|done|finished|complete)\b", 6),
+    ("You answer for every claim, with no limit", r"\b(?:indemnif\w+|holds? harmless|holds?\b.{0,60}\bharmless)\b.{0,160}\b(?:with no|without(?: any)?|with no upper) (?:limit|cap|limitation)\b", 3),
     ("Terms that change alone", r"\b(?:may|can|reserves? the right to)\b.{0,30}\b(?:modify|change|amend|update)\b.{0,60}\b(?:at any time|without (?:prior )?notice)\b", 7),
     ("Penalty", r"\bliquidated damages\b|(?<!without )(?<!no )(?<!free of )\bpenalt(?:y|ies)\b", 1),
     ("Hiring ban", r"\bnon-?solicit\w*|\bshall not (?:hire|solicit)\b", 9),
@@ -232,6 +233,8 @@ SMALL_PRINT = [
      rf"{FORBID}.{{0,40}}\b(?:work|provide|offer|supply|sell|perform|appear|take on|act)\b.{{0,160}}\b(?:other than|except|apart from|besides) (?:for |to |with )?(?:the )?(?:{ROLES})\b|"
      rf"{FORBID} (?:\w+ )?(?:work|trade|compete|be (?:active|engaged|employed|involved))\b.{{0,80}}\b(?:years?|months?)\b",
      r"\bdoes not have to\b|\b(?:information|documents|papers|recipe|data)\b|\b(?:lower|less|cheaper)\b", "actor", "9BP"),
+    ("general 3", "A ban on working elsewhere", rf"\b(?:works?|trades?|sells?|appears?|performs?|teaches|writes?|makes?|supplies|serves?) (?:for|with|to|at) no (?:other|one else)\b|\b(?:takes?|accepts?|has|have) no other (?:\w+ )?(?:{TRADERS}|work|jobs?|orders?)\b",
+     r"\b(?:may|can|free to)\b.{0,40}\b(?:others?|elsewhere)\b", "actor", "9BP"),
     ("general 4", "They can call it off and pay nothing", rf"\b(?:may|can|entitled to) (?:\w+ )?(?:terminate|cancel|end)\b.{{0,100}}\bno (?:further )?(?:fees?|sums?|payments?|amounts?)\b.{{0,20}}\b(?:payable|due|owed|paid)\b|{ALONE_MAY}.{{0,40}}{LEAVE_OFF}.{{0,200}}(?:\b(?:no|not|without|nothing|never)\b.{{0,50}}\b(?:compensation|refund\w*|liab\w+|damages|claims?|paid|payment)\b|\bow(?:es?|ing) (?:\w+ )?nothing\b|\bnothing is (?:due|owed|paid)\b)|"
      rf"\b(?:is|are|be) (?:cancelled|canceled|called off|postponed|stopped|ended|dropped)\b.{{0,120}}\b(?:no|not|without|nothing|never)\b.{{0,50}}\b(?:compensation|refund\w*|claims?|paid|payment|fees?|due|owed)\b|{ALONE_MAY}.{{0,40}}{LEAVE_OFF}.{{0,120}}\b(?:no|not|without|nothing)\b.{{0,30}}\b(?:fees?|due|owed|owes)\b",
      rf"\bpays? (?:for|half|back|a )|\bpaid back\b|\bin full\b|\bhalf\b|\bif\b.{{0,40}}\b(?:breach|break|does not pay|unpaid|is not paid)|{OUTSIDE}", "canceller", ""),
@@ -258,6 +261,7 @@ SMALL_PRINT = [
     ("creator 2", "New versions until they are happy", ROUNDS, None, "small", ""),
     ("freelance 2", "Money only when their own customer pays", r"\b(?:paid|payment|payable|invoices?|fees?)\b.{0,60}\b(?:conditional|contingent|dependent|subject)\b.{0,40}\breceipt\b.{0,60}\b(?:funds|payment|money|sums)\b|\b(?:paid|pays?|payment|payable|invoices?|fees?|due)\b.{0,80}\b(?:after|when|once|as soon as|only if|until)\b.{0,60}\b(?:(?:own|end|final|third|its|their|his|her) (?:\w+ )?(?:customers?|clients?|part(?:y|ies)|buyers?|investors?|sponsors?|guests?|funders?)\b.{0,20}\b(?:paid|pays|sent|transferred|sends)|(?:client|customer) (?:has been|is|was|gets?) paid\b|has received\b.{0,20}\b(?:money|payment|funds)\b.{0,10}\bfrom)", None, "small", ""),
     ("freelance 3", "The work is theirs before it is paid", r"\bassigns?\b.{0,60}\b(?:with immediate effect|present and future)\b.{0,120}\b(?:rights?|copyright|title)\b|\b(?:rights?|copyright|title)\b.{0,100}\b(?:irrespective|regardless) of\b.{0,20}\bpayment\b|\b(?:rights?|ownership|title|copyright|code|work|drawings?|pictures?|results?|texts?|files?|designs?|deliverables)\b.{0,60}\b(?:pass\w*|transfer\w*|belongs?|vests?|assign\w*|moves?|goes?|go)\b.{0,80}\b(?:(?:on|upon|at the moment of) (?:its |their )?creation|as soon as (?:they are|it is) (?:made|created|written|drawn)|immediately|at once|from the (?:start|first|moment)|before (?:the )?payment|(?:whether or not|even if|also when)\b.{0,40}\b(?:paid|unpaid|open)|paid or not)\b", None, "small", "C9"),
+    ("freelance 3", "The work is theirs before it is paid", r"\b(?:rights?|ownership|title|copyright)\b.{0,100}\b(?:pass\w*|transfer\w*|belongs?|moves?|goes?|go)\b.{0,80}\b(?:also|even) (?:if|when|while|though)\b.{0,60}\b(?:not|never|un|nothing|no)\b.{0,20}\b(?:paid|settled|payment)\b", None, "small", "C9"),
     ("freelance 4", "Your old tools and files pass too", r"\b(?:existing|earlier|previous|prior|background|old|general)\b.{0,30}\b(?:tools?|templates?|librar\w+|materials?|files?|code|know-how|methods?|works?)\b.{0,60}\b(?:pass(?:es)?|belongs?|transfer\w*|assign\w*|becomes?|property of|hands? over)\b|\b(?:everything|all|anything)\b.{0,60}\b(?:ever|before|already|brings?|earlier)\b.{0,60}\b(?:becomes?|belongs?|property of|pass(?:es)?)\b", r"\b(?:keeps?|remains?|stays?|not)\b", "small", "C9"),
     ("freelance 5", "More work for the same price", r"\b(?:revisions?|changes|amendments|work|services)\b.{0,80}\b(?:at no|without) (?:additional|extra|further) (?:charge|cost|fee|payment)\b|\b(?:further|extra|additional|more|other|any)\b.{0,20}\b(?:work|tasks?|services?|items?|jobs?|pieces?|pages?|pictures?|hours?|features?|drawings?|versions?)\b.{0,80}\b(?:without (?:extra |further |additional |more )?(?:pay\w*|charge|cost|fee)|at no (?:extra |additional )?(?:cost|charge|fee)|(?:is|are) (?:included|covered|part of the (?:price|fee)|in the (?:price|fee))\b|free of charge|for the same (?:price|fee))", None, "small", ""),
     ("creator 1", "They use your face or work for ever and everywhere", r"\b(?:use|show|licen[cs]e|rights?|name|face|image|likeness|voice|content|videos?|recordings?)\b.{0,120}\b(?:perpetual\w*|for ever|forever|in perpetuity|without (?:a )?(?:limit|end)\b|unlimited|for all time|as long as (?:it|he|she|they) (?:likes?|wants?|wish\w*)|(?:all|any) (?:media|channels|purposes?|medium))\b|\b(?:perpetual|irrevocable|unlimited)\b.{0,40}\b(?:right|licen[cs]e)\b", None, "small", "C"),
@@ -955,7 +959,7 @@ def main(argv=None) -> int:
                 side = f". Bad for the {SIDE[name]}" if goods and name in SIDE else ""
                 print(f'  {name} (row {row} of the playbook), line {n}{side}\n    "{sentence(t, m)}"')
     if not hits:
-        print("  none of the known words. That does not make the contract good.")
+        print("  none of the known words of this group. Read the groups below too. That does not make the contract good.")
     hurt = [x for x in hurt if (x[0], x[2]) not in said]
     if hurt:
         print("\nWHO IS HURT? Which side are you?")
@@ -1018,6 +1022,7 @@ def main(argv=None) -> int:
     if ends_given and not renew:
         print("\nLAST DAY TO CANCEL  not found: no sentence speaks of renewal and notice.")
     print(f"\n{hits} dangerous passages, {15 - len(gone)} of 15 clauses found.")
+    print("It knows only certain wordings. In our own trial with new sentences it found 25 of 73 dangers at the first try. Read every clause yourself.")
     return 1 if hits or gone or notes else 0
 
 

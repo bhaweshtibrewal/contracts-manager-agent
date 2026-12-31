@@ -382,6 +382,22 @@ def test_the_same_passage_is_said_once():
     assert len(re.findall(r"^  .*, line 3\b", out.split("THE 15 CLAUSES")[0], re.M)) == 1, out
 
 
+def test_more_plain_ways_to_say_it():
+    hit("freelance", "The Designer works for no other studio while this runs.", "general 3", "the Designer")
+    hit("creator", "The Creator takes no other brand on board, and has no other sponsors, until June.", "general 3", "the Creator")
+    hit("freelance", "Copyright passes to the Client with each file, even when the bill is not settled.", "freelance 3")
+    for text, name in (("The Client decides alone whether the drawings are accepted.", "One side decides alone (row 6"),
+                       ("The Designer holds the Client harmless against all claims of others, without any limit.", "You answer for every claim, with no limit (row 3")):
+        assert name in with_head("freelance", text), (name, with_head("freelance", text))
+    quiet("freelance", "The Designer may also work for other studios.", "Copyright passes to the Client when the last invoice is paid.", "The Designer decides alone how and when the work is done.",
+          "The rights stay with the Designer if the fee is not paid.")
+
+
+def test_it_says_how_much_it_misses():
+    out = with_head("freelance", "The parties meet once a month.")
+    assert "Read every clause yourself." in out and "Read the groups below too." in out, out
+
+
 def test_a_long_contract_is_read_in_under_two_seconds():
     body = "\n\n".join(x for _, x in FAIR) + "\n\n" + "\n\n".join(HEAD.values())
     text = "\n\n".join([body] * 12)

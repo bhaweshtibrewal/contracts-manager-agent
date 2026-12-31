@@ -4,6 +4,8 @@ All notable changes to Contracts manager are listed here. Versions follow semant
 
 ## Unreleased
 
+- New: the last line says how much it can miss. In our own trial with new sentences it found 25 of 73 dangers at the first try, so read every clause yourself.
+- New: it finds that the other side alone says whether your work is accepted, that you answer for every claim with no limit and more ways to forbid other work or to take the rights before the fee is paid.
 - New: `clause_check.py` guesses what kind of contract it reads and says on which words the guess rests: rent, a pitch or stall, work to order, creator and event deals, loan or advance, equipment hire, a subscription, partners, NDA or platform terms. When it finds no kind, it says so.
 - New: `references/contract-kinds.md` lists for each kind what costs a small party money or freedom, who is hurt and a fair position.
 - New: ten dangers are looked for in every contract: notice of very different length, a fee although nothing is delivered or used, a ban on working elsewhere, calling it off and paying nothing, a deposit with no day or no reason, things or content that stay with the other side, a penalty per day with no upper end, changes by one side alone, a personal guarantee and silence that counts as a yes. The report names who is hurt where the text makes it clear.
