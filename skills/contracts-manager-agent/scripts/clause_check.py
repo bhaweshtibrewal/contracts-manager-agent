@@ -17,6 +17,7 @@ import argparse
 import re
 import sys
 import zipfile
+from calendar import monthrange
 from datetime import date, timedelta
 from pathlib import Path
 from xml.etree import ElementTree
@@ -55,8 +56,26 @@ DANGER = [
 ]
 CLAUSES = [(n, re.compile(p, re.I)) for n, p in CLAUSES]
 DANGER = [(n, re.compile(p, re.I), c) for n, p, c in DANGER]
-WORDS = {"seven": 7, "ten": 10, "fourteen": 14, "fifteen": 15, "thirty": 30, "forty-five": 45, "sixty": 60, "ninety": 90}
-NOTICE = re.compile(r"(\d{1,3}|" + "|".join(WORDS) + r")\)?\s+(?:calendar |business )?(days?|months?)", re.I)
+WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "six": 6, "seven": 7, "ten": 10, "twelve": 12, "fourteen": 14, "fifteen": 15,
+         "thirty": 30, "forty-five": 45, "sixty": 60, "ninety": 90}
+NOTICE = re.compile(r"(?<![\w-])(\d{1,3}|" + "|".join(WORDS) + r")\)?[\s-]+(?:calendar |business )?(days?|weeks?|months?)", re.I)
+# Words around a length of time that say how long the contract runs, not how early the notice has to come.
+RUNS_AFTER = re.compile(r"^\W*(?:\w+\W+)?(?:periods?|terms?|renewals?|extensions?)\b", re.I)
+RUNS_BEFORE = re.compile(r"(?:\b(?:successive|additional|further|another|initial|subsequent|renew\w*(?: \w+)? for|extend\w*(?: \w+)? (?:for|by)|"
+                         r"(?<!notice )(?:periods?|terms?) of)\s+(?:a |an |one |another )?(?:\w+ \()?)$", re.I)
+
+
+def notice_periods(t: str) -> list[re.Match]:
+    """The lengths of time in a renewal clause that can be the notice, without those that say how long it runs."""
+    return [m for m in NOTICE.finditer(t) if not RUNS_AFTER.search(t[m.end():]) and not RUNS_BEFORE.search(t[:m.start()])]
+
+
+def days_before(ends: date, m: re.Match) -> date:
+    k, unit = WORDS.get(m[1].lower()) or int(m[1]), m[2].lower()[0]
+    if unit != "m":
+        return ends - timedelta(days=k * (7 if unit == "w" else 1))
+    y, mo = divmod(ends.year * 12 + ends.month - 1 - k, 12)
+    return date(y, mo + 1, min(ends.day, monthrange(y, mo + 1)[1]))
 
 
 class Stop(Exception):
@@ -148,18 +167,18 @@ def main(argv=None) -> int:
         print("  NOT FOUND, look yourself: " + ", ".join(gone))
     renew = [(n, t) for n, t in paras if re.search(r"\brenew", t, re.I) and re.search(r"\bnotice\b|\bnotif|\bcancel|\bnon-?renewal", t, re.I)]
     for n, t in renew:
-        m = NOTICE.search(t, re.search(r"\brenew", t, re.I).start()) or NOTICE.search(t)
-        if m and ends:
-            k = WORDS.get(m[1].lower()) or int(m[1])
-            if m[2].lower().startswith("m"):
-                y, mo = divmod(ends.year * 12 + ends.month - 1 - k, 12)
-                last = next(date(y, mo + 1, d) for d in range(ends.day, 0, -1) if d <= [31, 29 if y % 4 == 0 and (y % 100 or y % 400 == 0) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo])
-            else:
-                last = ends - timedelta(days=k)
-            note = " Business days count differently: check." if "business" in m[0].lower() else ""
-            print(f"\nLAST DAY TO CANCEL  {say(last)} ({m[0].replace(')', '')} before {say(ends)}, line {n}). Put a reminder on {say(last - timedelta(days=30))}.{note} Read the line yourself.")
-        elif m:
-            print(f"\nCANCEL WINDOW  {m[0].replace(')', '')}, line {n}. Give --ends with the last day of the term to get the date.")
+        found = {m[0].replace(")", "").lower(): m for m in notice_periods(t)}
+        names = " and ".join(found)
+        if not found:
+            print(f"\nLAST DAY TO CANCEL  not clear: line {n} speaks of renewal, but no length of notice was found in it. Read it yourself.")
+        elif not ends:
+            print(f"\nCANCEL WINDOW  {names}, line {n}. Give --ends with the last day of the term to get the date.")
+        else:
+            last = min(days_before(ends, m) for m in found.values())
+            note = " Business days count differently: check." if "business" in names else ""
+            sure = "" if len(found) == 1 else f" NOT CLEAR: line {n} names {names}. This is the earliest reading."
+            print(f"\nLAST DAY TO CANCEL  {say(last)} ({names} before {say(ends)}, line {n}). Put a reminder on "
+                  f"{say(last - timedelta(days=30))}.{note}{sure} Read the line yourself.")
     if ends and not renew:
         print("\nLAST DAY TO CANCEL  not found: no sentence speaks of renewal and notice.")
     print(f"\n{hits} dangerous passages, {15 - len(gone)} of 15 clauses found.")

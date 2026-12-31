@@ -6,7 +6,8 @@ All notable changes to Contracts manager are listed here. Versions follow semant
 
 - New: `references/positions-playbook.md` is filled. 15 clauses with a starting position for a small software seller, what is usual with
   its source, a fallback and words to send. Before, it held placeholders. Sources read on 31 December 2026.
-- New: `scripts/clause_check.py` finds dangerous passages, names clauses it could not find and counts back the last day to cancel.
+- New: `scripts/clause_check.py` finds dangerous passages, names clauses it could not find and counts back the last day to cancel. When a clause
+  names more than one length of notice it takes the earliest day and says that the clause is not clear.
 - New: the worked example marks up a customer's own contract.
 - Changed: a founder without a lawyer in the house is the default. A lawyer still reads each change before anybody signs.
 - `SKILL.md` is shorter and gives a first result before it asks anything.

@@ -58,6 +58,23 @@ def test_last_day_to_cancel():
     assert run(FILL, "--ends", "31/12/2026")[0] == 2
 
 
+def test_the_length_of_the_term_is_not_the_notice():
+    for words, want in (
+            ("This agreement renews for successive 12 month periods unless either party gives 60 days written notice.", "1 Nov 2026"),
+            ("It renews automatically for twelve (12) months unless cancelled with not less than three (3) months' notice.", "30 Sep 2026"),
+            ("It shall renew for additional one-year terms of 12 months. A notice period of 30 days applies to non-renewal.", "1 Dec 2026"),
+            ("After an initial 24-month term it renews. Either side may cancel by notice at least four weeks before.", "3 Dec 2026")):
+        out = run(words + FILL, "--ends", "2026-12-31")[1]
+        assert f"LAST DAY TO CANCEL  {want}" in out and "NOT CLEAR" not in out, out
+
+
+def test_two_possible_notices_give_the_earliest_and_say_so():
+    out = run("It renews unless the customer gives 90 days notice or the supplier gives 30 days notice." + FILL, "--ends", "2026-12-31")[1]
+    assert "LAST DAY TO CANCEL  2 Oct 2026" in out and "NOT CLEAR" in out, out
+    out = run("It renews for successive 12 month periods. Notice of cancellation is in writing." + FILL, "--ends", "2026-12-31")[1]
+    assert "LAST DAY TO CANCEL  not clear" in out, out
+
+
 def test_nothing_read_is_never_fine():
     assert run("")[0] == 2 and run("a scan")[0] == 2 and run(b"%PDF-1.7", name="c.pdf")[0] == 2 and run(b"no zip", name="c.docx")[0] == 2
     assert cc.main(["/no/such.txt"]) == 2
