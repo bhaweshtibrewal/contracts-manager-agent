@@ -2,7 +2,7 @@
 
 All notable changes to Contracts manager are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.7.0
 
 - New: the last line says how much it can miss. In our own trial with new sentences it found 25 of 73 dangers at the first try, so read every clause yourself.
 - New: it finds that the other side alone says whether your work is accepted, that you answer for every claim with no limit and more ways to forbid other work or to take the rights before the fee is paid.
@@ -12,6 +12,7 @@ All notable changes to Contracts manager are listed here. Versions follow semant
 - New: each kind has dangers of its own, such as repairs of the roof in a lease, a loan that is due on demand or a platform that holds back your money. A fixed sum for each breach is named in every contract.
 - New: what such a contract usually says and this one does not is printed as a question to the other side. It is not counted as a danger.
 - Fixed: false alarms. 48 hours or more to report a data breach, a price change told 30 days before with the right to leave, "without penalty", the term of a loan or a secrecy duty and the share a platform or a pitch takes are not called dangerous any more.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
 
 ## v0.6.0
 
