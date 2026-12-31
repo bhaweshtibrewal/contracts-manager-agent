@@ -168,9 +168,33 @@ def test_everyday_sentences_give_no_trade_finding():
         assert "GOODS, DISTRIBUTION" not in out and "0 dangerous passages" in out, (text, out)
 
 
+def test_nobody_answers_for_your_goods():
+    name = "They do not answer for your goods (row O of the playbook)"
+    for text in ("The Gallery is not responsible or liable for loss, theft or damage.", "The Studio accepts no responsibility for lost, stolen or damaged pieces.",
+                 "The Warehouse shall not be held liable for any breakage.", "Liability of the Gallery for theft or damage is excluded.", "All pieces are stored at the owner's own risk.",
+                 "It is not responsible for scratches, loss or water."):
+        code, out = run(text + FILL)
+        assert code == 1 and name in out and text in out, (text, out)
+    for text in ("Neither party is liable for lost profit or indirect loss.", "The Supplier is not liable for loss of profit, loss of data or consequential loss.", "This does not limit liability for damage caused by intent.",
+                 "The Supplier is not liable for indirect damages.", "The Gallery is liable for loss, theft and damage.", "Risk of loss passes to the buyer on delivery."):
+        assert name not in run(text + FILL)[1], text
+
+
+def test_goods_on_commission_are_a_kind_it_knows():
+    paper = ("Consignment agreement between the Gallery and the Potter.\n\n1. The Gallery sells the vases at 90 each and may lower the price by a quarter.\n\n2. The Gallery keeps a commission of 35% of the list price.\n\n"
+             "3. The Gallery pays within 30 days after the end of each month.\n\n4. It is not liable for theft or damage.\n\n5. Unsold vases are sent back after 60 days at the cost of the Potter.")
+    out = run(paper + FILL)[1]
+    for want in ("GOODS ON COMMISSION (row O of the playbook)", "Who sets the price, who may lower it? line 3", "at the lowest price they may take. line 5", "Who pays for loss, theft and damage? line 9", "When are you paid? line 7", "Who pays the way back? line 11"):
+        assert want in out, (want, out)
+    out = run("The Shop takes ten vases on commission and pays within 30 days after a sale." + FILL)[1]
+    assert "Who pays the way back? NOT FOUND, ask them" in out and "Who pays for loss, theft and damage? NOT FOUND, ask them" in out, out
+    for other in ("The Buyer pays within 30 days.", "The consignment note travels with the goods.", "The European Commission may change the rules."):
+        assert "ON COMMISSION" not in run(other + FILL)[1], other
+
+
 def test_the_playbook_has_each_letter():
     book = (ROOT / "references/positions-playbook.md").read_text()
-    for _, _, row in cc.TRADE:
+    for row in [x[2] for x in cc.TRADE] + [x[2] for x in cc.DANGER if isinstance(x[2], str)]:
         assert re.search(rf"^\| {row} \| ", book, re.M), row
 
 

@@ -4,6 +4,13 @@ All notable changes to Contracts manager are listed here. Versions follow semant
 
 ## Unreleased
 
+- New: `clause_check.py` names a clause by which nobody answers for loss, theft or damage of your goods. Lost profit and indirect loss, which both sides often leave out, are not meant.
+- New: it knows goods on commission or consignment and asks five questions: who sets the price, commission on which price, who pays for loss, when you are paid, who pays the way back. Row O of `references/positions-playbook.md` has the position.
+- Changed: the way past a deadline never rests on a price or term that the answer has just called bad.
+- New: `scripts/check_draft.py` counts. A limit such as 80 words, 50 characters or half a page, in the label of a text or in your files, is held against the real length. Over it is a FIX.
+- Changed: a wrong weekday is found also when it would be right in the year after.
+- Changed: a text to paste holds only what its reader may see. Sources, guesses and an open point stand above it.
+- Changed: somebody in danger or with a deadline today gets a text of their own today. An offer is held against the hours, stock and cash that are free.
 - Changed: the mail to the other side has one demand for each number, with its new words. No long table of clauses goes with it.
 - Changed: no fee or rule that nobody named. Your margin, loss and stock stay out of the mail.
 - Changed: a text to send is filled in from your files. There is one version of it. At most one blank is left, named above the text.

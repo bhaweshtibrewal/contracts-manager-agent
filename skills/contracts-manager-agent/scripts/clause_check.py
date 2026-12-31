@@ -52,7 +52,10 @@ CLAUSES = [
     ("Handing the contract on", r"\bassign(?:ment|s|ed)?\b.{0,80}\b(?:consent|agreement|merger|successor|affiliate)\b|\bchange of (?:control|owner(?:ship)?)\b|\bpass(?:es)? (?:on )?(?:the|this) (?:agreement|contract)\b|\bshares in (?:the )?(?:supplier|company|provider)\b.{0,80}\b(?:transfer|consent)"),
     ("Law and court", r"\bgoverned by\b|\b(?:the laws? of \w+|\w+ law) appl(?:y|ies)\b|\bgoverning law\b|\bjurisdiction\b|\barbitrat\w+|\bcourts? of\b"),
 ]
+# loss of or damage to things, not lost profit or indirect loss, which both sides often leave out
+HARM = r"(?:(?!indirect|consequential|incidental|special|profit|revenue)[^.;]){0,60}?\b(?:loss(?:es)?(?! of (?:profit|revenue|use|data|business|income|earnings|sales|goodwill|opportunit|production|anticipated))|theft|stolen|damaged?|breakage)\b"
 DANGER = [
+    ("They do not answer for your goods", r"\b(?:not|no|never)\W+(?:(?!limit|exclu|restrict)\w+\W+){0,4}(?:responsib\w+|liab\w+)\b" + HARM + r"|\bliab\w+\b" + HARM + r"[^.;]{0,40}\b(?:is|are) excluded\b|\bat the [\w' ]{0,30}\b(?:own|sole) risk\b", "O"),
     ("No limit", r"\b(?:unlimited|uncapped)\b.{0,30}\bliab\w+|\bliab\w+\b.{0,40}\b(?:unlimited|uncapped|without limit(?:ation)?|shall not be limited)\b", 1),
     ("They pay when they like it", r"\b(?:pay\w*|fees?|invoices?)\b.{0,160}\b(?:upon|after|on|following)\b.{0,20}\bacceptance\b|\bpay[- ]when[- ]paid\b", 4),
     ("Slow payment", r"\bnet (?:6\d|[789]\d|1\d\d)\b|\bwithin (?:[\w-]+ \()?(?:6\d|[789]\d|1\d\d)\)? days\b.{0,60}\b(?:invoice|receipt)\b|\b(?:invoice|pay|paid|payment)\w*\b.{0,60}\bwithin (?:[\w-]+ \()?(?:6\d|[789]\d|1\d\d)\)? days\b", 4),
@@ -93,6 +96,16 @@ TRADE = [
     ("Your source code or company in their hands", r"\bsource code\b.{0,80}\b(?:trustee|escrow|deposit\w*|hand(?:ed|s)? over)\b|\b(?:deposits?|receives?|right to)\b.{0,100}\bsource code\b|\bshares in (?:the )?" + P + r"\b.{0,120}\bconsent\b", "N"),
 ]
 TRADE = [(n, re.compile(p, re.I), row) for n, p, row in TRADE]
+# Goods that a shop, gallery or dealer sells for you: five questions, each of them is worth money.
+COMMISSION = re.compile(r"\bconsign(?:ment|or|ed)\b(?! notes?\b)|\b(?:on|sales) commission\b|\bcommission (?:agreement|contract|sale|agent)\b|\bcommission of (?:\w+ )?\(?\d|\b\d+ ?(?:%|percent|per cent) commission\b|\bsale[- ]or[- ]return\b", re.I)
+ASK = [
+    ("Who sets the price, who may lower it?", r"\b(?:reduc|lower|cut|discount|chang|set|fix|mark)\w*\b.{0,40}\bprices?\b|\bprices?\b.{0,60}\b(?:reduced|lowered|discount\w*|set by|fixed|agreed)\b|\bsells?\b.{0,40}\b(?:at|for)\b.{0,15}\d|\bdiscounts?\b"),
+    ("The commission: of which price? Work out what is left for you at the lowest price they may take.", r"\bcommission of\b|\b(?:keeps?|receives?|retains?|deducts?|takes?)\b.{0,30}(?:\bcommission\b|\d ?(?:%|percent|per cent))|\bcommission (?:is|amounts)\b"),
+    ("Who pays for loss, theft and damage?", r"\b(?:loss|losses|lost|theft|stolen|damaged?|insur\w+)\b|\bat the [\w' ]{0,30}\brisk\b"),
+    ("When are you paid?", r"\b(?:pays?|paid|payment|payable|transfers?)\b.{0,100}\b(?:days?|weeks?|months?|weekly|monthly)\b|\b(?:weekly|monthly)\b.{0,60}\b(?:pays?|paid|payment|payable)\b"),
+    ("Who pays the way back?", r"\b(?:returns?|returned|returning|sen[dt] back|collects?|collected|picks? up|picked up|takes? back|taken back)\b.{0,100}\b(?:costs?|expenses?|charge|free)\b"),
+]
+ASK = [(n, re.compile(p, re.I)) for n, p in ASK]
 SAME = {"Your product becomes theirs": "C", "You may not work for others": "B"}  # said once is enough
 ANNEX = re.compile(r"^\W*(annex|schedule|exhibit|appendix|attachment)\s+([A-Z]|\d+)\b[\s:.\-]*(.*)$", re.I)
 EMPTY = re.compile(r"\b(?:none|nothing|n/a|tbd|not applicable|intentionally (?:left )?blank)\W*$|\bhanded over separately\b|\bto be (?:agreed|added|confirmed|defined|completed|attached)\b|\[[^\]]{0,40}\]\W*$", re.I)
@@ -473,6 +486,11 @@ def main(argv=None) -> int:
         for n, t in blank:
             print(f'  An annex that says nothing (row C of the playbook), line {n}. What should stand on it?\n    "{t[:200]}"')
         hits += len(trade) + len(blank)
+    if any(COMMISSION.search(t) for _, t in paras):
+        print("\nGOODS ON COMMISSION (row O of the playbook)")
+        for ask, rx in ASK:
+            where = [str(n) for n, t in paras if rx.search(t) and len(t.split()) > 4]
+            print(f"  {ask} " + (f"line {', '.join(where[:4])}" if where else "NOT FOUND, ask them"))
     print("\nTHE 15 CLAUSES")
     gone = []  # a page head that says "confidential" is no clause
     for i, (name, rx) in enumerate(CLAUSES, 1):

@@ -74,7 +74,8 @@ The Contracts Manager agent reads, marks up and tracks contracts. It never signs
 The last word on each change belongs to the owner and a lawyer.
 
 **A last look by a program.** `scripts/check_draft.py` holds the finished text against your files before you see it. It names a misspelt name, a wrong
-weekday, a wrong sum, words nobody said and an address you never gave. What is in none of your files it lists as the agent's own, so you can ask.
+weekday, a wrong sum, words nobody said and an address you never gave. It counts a text that has a limit. What is in
+none of your files it lists as the agent's own, so you can ask.
 It does not see what is missing, whether a right number stands beside the right name or whether the advice is good.
 
 </details>

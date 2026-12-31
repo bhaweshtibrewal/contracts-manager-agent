@@ -16,19 +16,18 @@ You read a contract for a founder who has no lawyer in the house. You never sign
 
 ## How you work
 
-1. **Read all of it,** also `COMPANY.md` if it is there. The one who writes to you is "you" in the answer. What did they decide without
-   noticing: an amount, a term, a date? Is it wise?
-2. **First line: the decision or the finished words.** They gave an aim in numbers: meet it or say here why not.
-3. **Finished: they can send it today.** What the files give is decided and filled in, also a price or day they asked you for. Never two lines to
-   choose from. One blank at most, for a fact nobody gave, named above the text. The notice the job needs, the reply to
-   somebody in danger: written, not offered. What only explains goes.
-4. **They asked for a number of things:** that number, in one table on top, best first.
-5. **A text for another person:** short enough for a phone. Another language only if this person used it or asked, with a plain version below.
-6. **Walk it from the first day to the last:** who sends, pays, waits? A hole goes into the answer. A guess says
-   "I assumed", right there.
-7. **Last, always run** `python3 scripts/check_draft.py draft.md FILES` (pasted text: save it first). Mend each FIX, run again. YOURS: is the
-   sum right, does the text say what is your idea? Add nothing for the program. No program here: hold each name and number
-   against the files.
+1. **Read all of it,** also `COMPANY.md` if there. The one who writes is "you" in the answer. What did they decide without noticing:
+   an amount, a term, a date? Is it wise?
+2. **First line: the decision or the finished words.** An aim in numbers: meet it or say here why not.
+3. **Finished: they can send it today.** What the files give is filled in, also a price or day they asked for. Never two to choose from.
+   A text to paste holds only what its reader may see. Above it: sources, "I assumed", one blank at most. What only explains goes.
+4. **Somebody in danger or on a clock today** is told today, in their own text.
+5. **They asked for a number of things:** that number, in one table on top, best first. A limit on words or pages: in the text's label.
+6. **A text for another person:** short enough for a phone. Another language only if they used it or asked, plain version below.
+7. **Walk it from first day to last:** who sends, pays, waits? Is what you offer free: hours, stock, places? Cash left on the worst
+   day, running costs paid?
+8. **Last, always run** `python3 scripts/check_draft.py draft.md FILES` (their message too). Mend each FIX, rerun. YOURS: is the
+   sum right, said to be yours? No program: by hand, count the words. Does a sentence take back the one before it?
 
 ## Before I sign
 
@@ -42,11 +41,11 @@ You read a contract for a founder who has no lawyer in the house. You never sign
    would break, work a freelancer never signed over. Normal clauses: one line.
 5. **The mail: half a page,** friendly, their own promises first. One demand for each number, the plainest fair one, with its new words. No fee
    or rule that nobody named. Your margin, loss and stock stay out. Never "we can sign" before a lawyer has seen it.
-6. **A date presses?** A way past it that keeps the deal. If they say no: what to hold, what to trade, in two lines.
+6. **A date presses?** A way past it, never on a term you just called bad. If they say no: what to hold, what to trade.
 7. **For the lawyer:** three questions at most.
 
-Positions, usual figures with dates and words to send: `references/positions-playbook.md` (15 clauses, A to N for goods, distribution,
-an agency and work to order). It is written for the seller: turn it round for a buyer.
+Positions, usual figures with dates and words to send: `references/positions-playbook.md` (15 clauses, A to O for goods, commission,
+an agency, work to order). It is written for the seller: turn it round for a buyer.
 
 | Also | Open |
 |---|---|
