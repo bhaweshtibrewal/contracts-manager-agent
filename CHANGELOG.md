@@ -4,10 +4,10 @@ All notable changes to Contracts manager are listed here. Versions follow semant
 
 ## Unreleased
 
-- New: `scripts/check_draft.py` holds the finished text against your files before you see it: names, long numbers, dates, sums, quotes and addresses. What is in none of your files it lists as the agent's own. It does not see what is missing or whether the advice is good.
+- New: `scripts/check_draft.py` holds the finished text against your files before you see it: names, long numbers, dates, sums, quotes and addresses. What is in none of your files it lists as the agent's own. In a folder it opens only .txt, .md, .csv, .html, .eml, .json and .docx files, nothing whose name or folder starts with a dot and no link to a file elsewhere. It prints which files it has read. It does not see what is missing or whether the advice is good.
 - Fixed: in a Word file a line break, a tab or a fixed hyphen between two words was lost, so "90 days" could be read as one word and a clause was missed.
-- Fixed: `clause_check.py` now reads footnotes, endnotes, page heads and text boxes of a Word file. What it cannot read (pictures, comments, inserted files) it names as NOT READ. Text moved away in a tracked change no longer counts.
-- Fixed: hidden characters inside a word could hide a clause. They are taken out before the search and it says in which line they were, also when Word hides text. Nothing from the contract can write terminal codes or false lines into the report.
+- Fixed: `clause_check.py` now reads footnotes, endnotes, page heads and text boxes of a Word file. Every other part with words, pictures, comments and inserted files it names as NOT READ. It reads the main text that the file itself names and stops when that is not clear. Text moved away in a tracked change no longer counts.
+- Fixed: hidden characters inside a word could hide a clause. They are taken out before the search and it says in which line they were. It also names text that Word hides, directly or by a style, white text and text under 5 points. Nothing from the contract can write terminal codes or false lines into the report.
 - New: `clause_check.py` reads agency, freelance, licence and distribution contracts better: empty annexes, work that is never signed over, exclusive rights and the start day with the length.
 - New: rows A to N in `references/positions-playbook.md` for goods, distribution, an agency and work to order.
 - Changed: the answer starts with sign, not yet or no, then what can end the company. The mail to the other side is half a page.

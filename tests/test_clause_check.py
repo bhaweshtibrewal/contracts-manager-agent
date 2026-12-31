@@ -23,10 +23,15 @@ def run(text, *more, name="c.txt"):
         return code, buf.getvalue()
 
 
+REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
+MAIN = f'<Relationships><Relationship Id="r1" Type="{REL}officeDocument" Target="word/document.xml"/></Relationships>'
+
+
 def docx(*paras):
     b = io.BytesIO()
     ns = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
     with zipfile.ZipFile(b, "w") as z:
+        z.writestr("_rels/.rels", MAIN)
         z.writestr("word/document.xml", f'<w:document xmlns:w="{ns}"><w:body>' + "".join(f"<w:p><w:r>{p}</w:r></w:p>" for p in paras) + "</w:body></w:document>")
     return b.getvalue()
 
@@ -216,15 +221,22 @@ MC = "http://schemas.openxmlformats.org/markup-compatibility/2006"
 LONG = f"<w:p><w:r><w:t>{FILL.strip()}</w:t></w:r></w:p>"
 
 
-def word(body, ns=W, **parts):
-    """A Word file: the inside of its body, then other parts, name=xml (a double underscore is a slash, a single one a dot)."""
+def word(body, ns=W, rels=MAIN, styles="", more=(), **parts):
+    """A Word file: the inside of its body, the inside of its styles, then other parts, name=xml (a double underscore is a slash, a single
+    one a dot) or in more as (name, xml)."""
     b = io.BytesIO()
     with zipfile.ZipFile(b, "w") as z:
         z.writestr("[Content_Types].xml", "<Types/>")
-        z.writestr("word/styles.xml", "<styles>words nobody reads</styles>")
+        if rels:
+            z.writestr("_rels/.rels", rels)
+        if styles is not None:
+            z.writestr("word/_rels/document.xml.rels", f'<Relationships><Relationship Id="s" Type="{REL}styles" Target="styles.xml"/></Relationships>')
+            z.writestr("word/styles.xml", f'<w:styles xmlns:w="{W}">{styles}</w:styles>')
         z.writestr("word/document.xml", f'<w:document xmlns:w="{ns}" xmlns:mc="{MC}"><w:body>{body}</w:body></w:document>')
         for name, xml in parts.items():
             z.writestr("word/" + name.replace("__", "/").replace("_", "."), xml)
+        for name, xml in more:
+            z.writestr(name, xml)
     return b.getvalue()
 
 
@@ -324,3 +336,84 @@ def test_no_terminal_codes_and_no_false_lines_in_the_report():
     with contextlib.redirect_stdout(buf):
         assert cc.main(["/no/\x1b[2Jsuch.txt"]) == 2 and cc.main(["/no/such.txt", "--ends", "\x1b[2J"]) == 2
     assert "\x1b" not in buf.getvalue()
+
+
+# --- second security review, 31 December 2026 -----------------------------------------------------------------
+BAD = "<w:p><w:r><w:t>Supplier's liability is unlimited.</w:t></w:r></w:p>"
+
+
+def test_the_main_part_is_the_one_the_file_names():
+    other = f'<w:document xmlns:w="{W}"><w:body>{BAD}{LONG}</w:body></w:document>'
+    code, out = run(word(LONG, rels=MAIN.replace("word/document.xml", "/word/document2.xml"), more=[("word/document2.xml", other)]), name="c.docx")
+    assert "No limit (row 1" in out and "NOT READ, look yourself: document.xml." in out and code == 1, out
+    code, out = run(word(LONG, more=[("word/document2.xml", other)]), name="c.docx")
+    assert "No limit (row 1" not in out and "NOT READ, look yourself: document2.xml." in out and code == 1, out
+    two = MAIN.replace("</Relationships>", "") + MAIN.replace("<Relationships>", "").replace("document.xml", "document2.xml")
+    for rels in (None, "<broken", "<Relationships/>", MAIN.replace("document.xml", "gone.xml"), MAIN.replace("Target=", 'TargetMode="External" Target='), two):
+        code, out = run(word(LONG, rels=rels, more=[("word/document2.xml", other)]), name="c.docx")
+        assert code == 2 and "NOTHING READ" in out and "main text" in out, (rels, out)
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for name in ("word/document.xml", "Word/Document.xml"):  # two parts with one name: nobody can say which one Word shows
+            code, out = run(word(LONG, more=[(name, other)]), name="c.docx")
+            assert code == 2 and "twice" in out, (name, out)
+
+
+def test_every_part_with_words_that_was_not_read_is_named():
+    says = "<a><b>Supplier accepts all claims</b></a>"
+    for name in ("customXml/item1.xml", "word/glossary/document.xml", "word/settings.xml", "word/charts/chart1.xml", "docProps/custom.xml", "word/stylesX.xml", "extra.xml"):
+        code, out = run(word(LONG, more=[(name, says)]), name="c.docx")
+        assert code == 1 and "NOT READ, look yourself: " + name.replace("word/", "") in out and "all claims" not in out, (name, out)
+        assert "NOT READ" not in run(word(LONG, more=[(name, "<a><b>12</b><b/></a>")]), name="c.docx")[1], name
+    # what each Word file has and what holds no words of the contract
+    usual = [("docProps/core.xml", says), ("docProps/app.xml", says), ("docProps/thumbnail.jpeg", "x"), ("word/fonts/font1.odttf", "x")]
+    assert "NOT READ" not in run(word(LONG, more=usual), name="c.docx")[1]
+    level = f'<w:numbering xmlns:w="{W}"><w:lvl><w:lvlText w:val="%s"/></w:lvl></w:numbering>'
+    assert "NOT READ" not in run(word(LONG, numbering_xml=level % "Article %1."), name="c.docx")[1]
+    assert "NOT READ, look yourself: numbering.xml" in run(word(LONG, numbering_xml=level % "%1. Supplier pays all costs"), name="c.docx")[1]
+
+
+def style(ident, inside="", kind="paragraph", base="", more=""):
+    return f'<w:style w:type="{kind}" w:styleId="{ident}" {more}>' + (f'<w:basedOn w:val="{base}"/>' if base else "") + f"<w:rPr>{inside}</w:rPr></w:style>"
+
+
+def test_a_style_that_hides_counts_as_hidden():
+    gone, para = "<w:vanish/>", '<w:p><w:pPr><w:pStyle w:val="{}"/></w:pPr><w:r><w:t>Supplier\'s liability is unlimited.</w:t></w:r></w:p>'
+    char = '<w:p><w:r><w:rPr><w:rStyle w:val="{}"/>{}</w:rPr><w:t>Supplier\'s liability is unlimited.</w:t></w:r></w:p>'
+    chain = style("A", gone) + style("B", base="A") + style("C", base="B") + style("Shown", '<w:vanish w:val="0"/>', base="A") + style("D", gone, "character") + style("E", kind="character", base="D")
+    chain += style("Loop", base="Loop2") + style("Loop2", base="Loop")
+    for body, hidden in ((para.format("A"), 1), (para.format("C"), 1), (para.format("Shown"), 0), (para.format("Loop"), 0), (para.format("Unknown"), 0), (char.format("D", ""), 1), (char.format("E", ""), 1),
+                         (char.format("E", '<w:vanish w:val="false"/>'), 0), (char.format("Unknown", ""), 0), ('<w:p><w:pPr><w:pStyle w:val="A"/></w:pPr><w:r><w:tab/></w:r></w:p>', 0)):
+        code, out = run(word(LONG + body, styles=chain), name="c.docx")
+        assert ("HIDDEN TEXT" in out) == bool(hidden) and ("line 2" in out if hidden else True), (body, out)
+    # the style of each paragraph that names none, and what the file sets for all
+    assert "HIDDEN TEXT" in run(word(LONG, styles=style("N", gone, more='w:default="1"')), name="c.docx")[1]
+    assert "HIDDEN TEXT" in run(word(LONG, styles=f"<w:docDefaults><w:rPrDefault><w:rPr>{gone}</w:rPr></w:rPrDefault></w:docDefaults>"), name="c.docx")[1]
+    table = f'<w:tbl><w:tblPr><w:tblStyle w:val="T"/></w:tblPr><w:tr><w:tc>{BAD}</w:tc></w:tr></w:tbl>'
+    assert "HIDDEN TEXT" in run(word(LONG + table, styles=style("T", gone, "table")), name="c.docx")[1]
+    note = f'<w:footnotes xmlns:w="{W}">{para.format("C")}</w:footnotes>'
+    assert "HIDDEN TEXT" in run(word(LONG, styles=chain, footnotes_xml=note), name="c.docx")[1]
+
+
+def test_styles_that_cannot_be_read_are_said():
+    used = '<w:p><w:pPr><w:pStyle w:val="A"/></w:pPr><w:r><w:t>Seen.</w:t></w:r></w:p>'
+    for body, more in ((used, []), (LONG, [("word/styles.xml", "<broken")]), (used, [("word/_rels/document.xml.rels", "<broken"), ("word/styles.xml", "<a/>")])):
+        code, out = run(word(LONG + body, styles=None, more=more + ([("word/_rels/document.xml.rels", f'<Relationships><Relationship Type="{REL}styles" Target="styles.xml"/></Relationships>')] if body == LONG else [])), name="c.docx")
+        assert code == 1 and "STYLES NOT READ" in out, (more, out)
+    assert "STYLES" not in run(word(LONG, styles=None), name="c.docx")[1]
+    assert "STYLES" not in run(word(LONG + used), name="c.docx")[1]
+
+
+def test_white_and_very_small_text_is_said():
+    run_ = '<w:p><w:r><w:rPr>{}</w:rPr><w:t>Supplier\'s liability is unlimited.</w:t></w:r></w:p>'
+    for look, want in (('<w:color w:val="FFFFFF"/>', 1), ('<w:color w:val="fefdf8"/>', 1), ('<w:color w:val="auto" w:themeColor="background1"/>', 1), ('<w:sz w:val="2"/>', 1), ('<w:sz w:val="4pt"/>', 1),
+                       ('<w:color w:val="000000"/>', 0), ('<w:color w:val="FFFF00"/>', 0), ('<w:color w:val="auto"/>', 0), ('<w:sz w:val="16"/>', 0),
+                       ('<w:color w:val="7F7F7F" w:themeColor="background1" w:themeShade="80"/>', 0)):
+        code, out = run(word(LONG + run_.format(look)), name="c.docx")
+        assert ("WHITE OR VERY SMALL" in out) == bool(want) and "No limit (row 1" in out and code == 1, (look, out)
+        styled = '<w:p><w:r><w:rPr><w:rStyle w:val="S"/></w:rPr><w:t>Seen.</w:t></w:r></w:p>'
+        assert ("WHITE OR VERY SMALL" in run(word(LONG + styled, styles=style("S0", look, "character") + style("S", kind="character", base="S0")), name="c.docx")[1]) == bool(want), look
+    white = style("S", '<w:color w:val="FFFFFF"/>', "character")
+    back = '<w:p><w:r><w:rPr><w:rStyle w:val="S"/><w:color w:val="000000"/></w:rPr><w:t>Seen.</w:t></w:r></w:p>'
+    assert "WHITE" not in run(word(LONG + back, styles=white), name="c.docx")[1]

@@ -8,22 +8,26 @@ anything and it is not legal advice.
     python3 clause_check.py their-contract.txt --ends 2026-12-31     also counts back the last day to cancel. Without --ends it takes
                                                                      the start day and the length when the contract names both
 
-In a Word file it also reads footnotes, endnotes, page heads and text boxes. What it cannot read there (pictures, comments, inserted files) it
-names as NOT READ. Hidden characters are taken out before it searches and it says where they were.
+In a Word file it reads the main text that the file itself names, footnotes, endnotes, page heads and text boxes. Every other part that holds
+words, and pictures, comments and inserted files, it names as NOT READ. It does not look at the facts about the file (author, title). Two parts
+with one name, or no clear main text: it stops. Hidden characters are taken out before it searches and it says where they were. Text that Word
+hides (also by a style) and white or very small text (under 5 points) is read and named. Other tricks of layout it does not know.
 
 It does NOT see: scanned pages, letters of another alphabet that look like ours, words in other documents the contract points to, contracts in another language than English, a
 clause written in words it does not know. "Not found" means look yourself, not "it is missing".
-Exit code: 0 all 15 found, no dangerous words, everything read and nothing hidden, 1 something to read, 2 nothing was read.
+Exit code: 0 all 15 found, no dangerous words, everything read and nothing hidden, white or tiny, 1 something to read, 2 nothing was read.
 """
 from __future__ import annotations
 
 import argparse
+import posixpath
 import re
 import sys
 import unicodedata
 import zipfile
 import zlib
 from calendar import monthrange
+from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 from xml.etree import ElementTree
@@ -182,18 +186,76 @@ def local(node) -> str:
     return node.tag.rsplit("}", 1)[-1] if isinstance(node.tag, str) else ""
 
 
-def word_paragraphs(root) -> list[tuple[int, str, bool]]:
-    """Every paragraph of one part of a Word file: number, text, is some of it hidden. A text box inside a paragraph is its own one."""
+def values(node) -> dict:
+    return {k.rsplit("}", 1)[-1]: v for k, v in node.attrib.items()}
+
+
+def look(rpr) -> dict:
+    """What one set of run properties says about hidden, white and small. What it does not name is not in the answer."""
+    out = {}
+    for x in rpr:
+        kind, v = local(x), values(x)
+        if kind == "vanish":
+            out["hidden"] = v.get("val") not in ("0", "false", "off")
+        elif kind == "color":
+            out["white"] = bool(re.fullmatch(r"(?i)(?:f[0-9a-f]){3}", v.get("val", "")) or v.get("themeColor") in ("background1", "light1") and re.fullmatch(r"(?i)[ef][0-9a-f]", v.get("themeShade", "FF")))
+        elif kind == "sz":  # in half points
+            m = re.fullmatch(r"(\d+(?:\.\d+)?)(pt)?", v.get("val", ""))
+            out["small"] = not m or float(m[1]) * (2 if m[2] else 1) < 10
+    return out
+
+
+class Styles:
+    """The styles of a Word file: does one of them hide text or make it white or tiny?"""
+
+    def __init__(self, root=None):
+        self.read, self.asked, self.all, self.usual, self.base = root is not None, False, {}, "", {}
+        for x in root if root is not None else ():
+            if local(x) == "docDefaults":
+                self.base = {k: v for y in x.iter() if local(y) == "rPr" for k, v in look(y).items()}
+            elif local(x) == "style":
+                v, own = values(x), {k: w for y in x if local(y) == "rPr" for k, w in look(y).items()}
+                if v.get("type") == "table" and any(look(y).get("hidden") for y in x.iter() if local(y) == "rPr"):  # only its first row, for example
+                    own["hidden"] = True
+                self.all[v.get("styleId")] = (own, next((values(y).get("val") for y in x if local(y) == "basedOn"), None))
+                if v.get("type") == "paragraph" and v.get("default") in ("1", "true", "on"):
+                    self.usual = v.get("styleId")
+
+    def of(self, ident) -> dict:
+        """What this style says, with what it takes from the styles it is based on."""
+        self.asked = self.asked or bool(ident)
+        out, seen = {}, set()
+        while ident in self.all and ident not in seen:
+            seen.add(ident)
+            own, up = self.all[ident]
+            out, ident = {**own, **out}, up
+        return out
+
+    def flags(self, run, para, table) -> set:
+        rpr = next((x for x in run if local(x) == "rPr"), ())
+        own, rest = look(rpr), [self.of(named(rpr, "rStyle")), self.of(para) if para else self.of(self.usual) if self.usual else {}, self.of(table), self.base]
+        said = {k: next((x[k] for x in (own, *rest) if k in x), False) for k in ("white", "small")}
+        out = {"pale"} if (said["white"] or said["small"]) and any(local(x) == "t" and (x.text or "").strip() for x in run) else set()
+        hide = own["hidden"] if "hidden" in own else any(x.get("hidden") for x in rest)
+        return out | ({"hidden"} if hide and any(local(x) == "t" and (x.text or "").strip() for x in run.iter()) else set())
+
+
+def named(node, kind) -> str:
+    return next((values(x).get("val", "") for x in node if local(x) == kind), "")
+
+
+def word_paragraphs(root, styles: Styles) -> list[tuple[int, str, set]]:
+    """Every paragraph of one part of a Word file: number, text, is some of it hidden or pale. A text box inside a paragraph is its own one."""
     out, count = [], 0
 
-    def walk(node, buf):  # buf: [the pieces, hidden]
+    def walk(node, buf, para, table):  # buf: [the pieces, what is odd about them]
         nonlocal count
         for x in node:
             kind = local(x)
             if kind == "p":
                 count += 1
-                n, mine = count, [[], False]
-                walk(x, mine)
+                n, mine = count, [[], set()]
+                walk(x, mine, next((named(y, "pStyle") for y in x if local(y) == "pPr"), ""), table)
                 out.append((n, "".join(mine[0]), mine[1]))
             elif kind == "t":
                 buf[0].append(x.text or "")
@@ -204,50 +266,93 @@ def word_paragraphs(root) -> list[tuple[int, str, bool]]:
             elif kind == "AlternateContent":  # the same box for a new and for an old Word: the second only where it differs
                 said, before = set(), set()
                 for y in x:
-                    at, piece = len(out), [[], False]
-                    walk(y, piece)
+                    at, piece = len(out), [[], set()]
+                    walk(y, piece, para, table)
                     out[at:] = [p for p in out[at:] if p[1] not in before]
                     before |= {t for _, t, _ in out[at:]}
                     if (inline := "".join(piece[0])) not in said:
                         said.add(inline)
                         buf[0].append(inline)
-                    buf[1] = buf[1] or piece[1]
+                    buf[1] |= piece[1]
             elif kind not in ("pPr", "rPr", "sectPr", "moveFrom", "delText"):  # taken away in a tracked change: moveFrom, delText
-                if kind == "r" and any(local(z) == "vanish" and not {"0", "false", "off"} & set(z.attrib.values()) for y in x if local(y) == "rPr" for z in y):
-                    buf[1] = True
-                walk(x, buf)
+                if kind == "r":
+                    buf[1] |= styles.flags(x, para, table)
+                walk(x, buf, para, next((named(y, "tblStyle") for y in x if local(y) == "tblPr"), "") if kind == "tbl" else table)
 
-    walk(root, [[], False])
+    walk(root, [[], set()], "", "")
     return sorted(out, key=lambda p: p[0])
 
 
 UNREAD = (KeyError, RuntimeError, OSError, EOFError, ValueError, zipfile.BadZipFile, zlib.error, ElementTree.ParseError)
 READ_TOO = re.compile(r"word/((?:foot|end)notes|(?:header|footer)\d*)\.xml")
-NO_TEXT = re.compile(r"(?i)(?:.*/)?_rels/.*|\[content_types\]\.xml|docProps/.*|customXml/.*|word/(?:theme/.*|fonts/.*|glossary/.*|styles\w*|settings|webSettings|fontTable|numbering|people|"
-                     r"comments(?:Extended|Ids|Extensible))(?:\.\w+)?|.*/")
+NO_TEXT = re.compile(r"(?i)docProps/(?:core\.xml|app\.xml|thumbnail\.\w+)|word/fonts/.*|.*/")  # facts about the file and letter shapes
 MOST = 50_000_000
 
 
-def word_part(z: zipfile.ZipFile, name: str):
+def part_xml(z: zipfile.ZipFile, name: str):
     if z.getinfo(name).file_size > MOST:
         raise Stop("the document is too large.")
     raw = z.read(name)
     if b"<!DOCTYPE" in raw.replace(b"\0", b"") or b"<!ENTITY" in raw.replace(b"\0", b""):
         raise Stop("the document holds an XML entity, which a normal contract never does.")
-    return word_paragraphs(ElementTree.fromstring(raw))
+    return ElementTree.fromstring(raw)
+
+
+def pointed_to(z: zipfile.ZipFile, name: str, kind: str) -> list[str]:
+    """The parts of this kind that the list of links in the Word file names. One outside the file has an empty name."""
+    links = [values(x) for x in part_xml(z, name).iter() if local(x) == "Relationship"]
+    folder = posixpath.dirname(posixpath.dirname(name))
+    return ["" if v.get("TargetMode") == "External" else posixpath.normpath(posixpath.join("/", folder, v.get("Target", ""))).lstrip("/") for v in links if v.get("Type", "").rsplit("/", 1)[-1] == kind]
+
+
+def main_part(z: zipfile.ZipFile) -> str:
+    """The part Word shows as the text. When that is not sure, nothing is read."""
+    twice = [n for n, k in Counter(n.lower() for n in z.namelist()).items() if k > 1]
+    if twice:
+        raise Stop(f"the file holds {twice[0]} twice, so nobody can say what Word shows. Save it again from your editor.")
+    try:
+        found = pointed_to(z, "_rels/.rels", "officeDocument")
+    except UNREAD:
+        found = []
+    if len(found) != 1 or found[0] not in z.namelist():
+        raise Stop("the file does not say clearly which part is its main text. Save it again from your editor.")
+    return found[0]
+
+
+def read_styles(z: zipfile.ZipFile, main: str) -> Styles:
+    try:
+        folder, name = posixpath.split(main)
+        [styles] = pointed_to(z, f"{folder}/_rels/{name}.rels".lstrip("/"), "styles")
+        return Styles(part_xml(z, styles))
+    except (Stop, *UNREAD):
+        return Styles()
+
+
+def has_words(z: zipfile.ZipFile, name: str) -> bool:
+    """Are there words in a part that is not read here? One that cannot be opened counts as yes."""
+    if not name.lower().endswith((".xml", ".rels", ".vml")):
+        return True
+    try:
+        root = part_xml(z, name)
+    except (Stop, *UNREAD):
+        return True
+    word = re.compile(r"[^\W\d_]{2}")
+    return any(word.search(f"{x.text or ''} {x.tail or ''}") or local(x) == "lvlText" and len(re.findall(r"[^\W\d_]{2,}", values(x).get("val", ""))) > 1 for x in root.iter())  # "Article %1." is no text
 
 
 def read_word(path: Path):
-    """The numbered paragraphs of a Word file and the names of the parts that hold more and were not read."""
+    """The numbered paragraphs of a Word file, the names of the parts that hold more and were not read. Last: are the styles unknown?"""
     unread = []
     try:
         with zipfile.ZipFile(path) as z:
-            found = word_part(z, "word/document.xml")
-            names, seen = sorted(set(z.namelist()) - {"word/document.xml"}), set()
+            main = main_part(z)
+            styles = read_styles(z, main)
+            found = word_paragraphs(part_xml(z, main), styles)
+            names, seen = sorted(set(z.namelist()) - {main}), set()
             for name in names:
                 if m := READ_TOO.fullmatch(name):
                     try:
-                        more = [p for p in word_part(z, name) if p[1].strip()]
+                        more = [p for p in word_paragraphs(part_xml(z, name), styles) if p[1].strip()]
                     except (Stop, *UNREAD):
                         unread.append(name)
                         continue
@@ -255,31 +360,32 @@ def read_word(path: Path):
                         continue  # each section repeats its page head
                     seen.add(tuple(t for _, t, _ in more))
                     found += [(f"{n} of {'the ' if 'notes' in name else ''}{m[1]}", t, h) for n, t, h in more]
-                elif not NO_TEXT.fullmatch(name):
+                elif not NO_TEXT.fullmatch(name) and has_words(z, name):
                     unread.append(name)
+            unknown = not styles.read and (styles.asked or any(re.fullmatch(r"(?i).*/styles\.xml", n) for n in names))
     except UNREAD:
         raise Stop("this is not a readable .docx file. Save it again from your editor.") from None
     pictures = [x for x in unread if x.startswith("word/media/")]
     unread = [clean(x.removeprefix("word/"))[:60] for x in unread if x not in pictures]
     unread = unread[:12] + ([f"{len(unread) - 12} more parts"] if len(unread) > 12 else [])
-    return found, unread + ([f"{len(pictures)} picture{'s' * (len(pictures) > 1)}"] if pictures else [])
+    return found, unread + ([f"{len(pictures)} picture{'s' * (len(pictures) > 1)}"] if pictures else []), unknown
 
 
 def paragraphs(path: Path):
     """The paragraphs with their line and, as whole sentences, what a reader has to know about what was not read or was hidden."""
     if not path.is_file():
         raise Stop(f"file not found: {path}")
-    out, buf, start, hidden, veiled, unread = [], [], 1, {}, [], []
+    out, buf, start, hidden, odd, unread, unknown = [], [], 1, {}, {"hidden": [], "pale": []}, [], False
     if path.suffix.lower() == ".docx":
-        found, unread = read_word(path)
-        for n, text, veil in found:
+        found, unread, unknown = read_word(path)
+        for n, text, flags in found:
             text, k = tidy(text)
             if k:
                 hidden[n] = k
             if text:
                 out.append((n, text))
-                if veil:
-                    veiled.append(n)
+                for flag in flags:
+                    odd[flag].append(n)
     elif path.suffix.lower() not in (".txt", ".md", ".text", ""):
         raise Stop(f"{path.suffix} is not read here. Copy the text of the contract into a .txt file.")
     else:
@@ -304,8 +410,12 @@ def paragraphs(path: Path):
         notes.append(f"NOT READ, look yourself: {', '.join(unread)}.")
     if hidden:
         notes.append(f"HIDDEN CHARACTERS: {sum(hidden.values())} taken out, line {lines(hidden)}. They can hide a word from a search or speak to an AI. Look there in the original.")
-    if veiled:
-        notes.append(f"HIDDEN TEXT: Word does not show some words in line {lines(veiled)}. They are read here. Ask why they are hidden.")
+    if odd["hidden"]:
+        notes.append(f"HIDDEN TEXT: Word does not show some words in line {lines(odd['hidden'])}. They are read here. Ask why they are hidden.")
+    if odd["pale"]:
+        notes.append(f"WHITE OR VERY SMALL TEXT in line {lines(odd['pale'])}. It is read here. White on a dark field is normal, on white paper nobody sees it. Look there.")
+    if unknown:
+        notes.append("STYLES NOT READ: nobody can say here if a style hides some of the words or makes them white. Look at the file in Word.")
     return out, notes
 
 

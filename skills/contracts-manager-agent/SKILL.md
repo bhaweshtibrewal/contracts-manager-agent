@@ -34,7 +34,7 @@ You read a contract for a founder who has no lawyer in the house. You never sign
 
 1. `python3 scripts/clause_check.py contract.docx`. It finds dangerous passages, empty annexes, missing clauses and the last day to cancel (`--ends DATE`
    if it cannot tell). It knows words, not meaning: read every clause yourself, most of all one that binds only one side. NOT READ: open that part
-   yourself. HIDDEN: say on top where it stands and ask them why.
+   yourself. HIDDEN or WHITE: say on top where it stands and ask them why. White in a dark table head is normal.
 2. **First line:** sign, not yet or no. Then what can end the company, five at most, worst first: clause, sum, day. Put their cash, customers,
    investor and what they really reach today beside it.
 3. **They said, the paper says:** each promise from a call or a mail beside its clause. Does the paper wipe out what was said? Do the annexes win?

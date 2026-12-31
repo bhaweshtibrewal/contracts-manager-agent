@@ -178,8 +178,9 @@ We are adding a new subprocessor. What notice do we owe customers?
 ## What the script does not do
 
 `clause_check.py` reads .txt, .md and .docx on your own computer. It knows words and not meaning. In a Word file it
-also reads footnotes, endnotes, page heads and text boxes. Pictures, comments and inserted files it names as NOT READ. It does not read
-scans. Not legal advice: a lawyer reads the changes.
+reads the main text that the file names, footnotes, endnotes, page heads and text boxes. Every other part with words, pictures, comments and
+inserted files it names as NOT READ. Hidden, white and very small text is read and named, also when a style makes it so. If the main text is
+not clear, it stops. It does not read scans. Not legal advice: a lawyer reads the changes.
 
 </details>
 
