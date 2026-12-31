@@ -2,9 +2,10 @@
 
 All notable changes to Contracts manager are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.8.0
 
 - Fixed: the speed test compares a long contract with a short one. Before it counted seconds and failed on a slow computer. The script is the same.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
 
 ## v0.7.0
 
