@@ -322,9 +322,9 @@ CLAUSES = [(n, re.compile(p, re.I)) for n, p in CLAUSES]
 DANGER = [(n, re.compile(p, re.I), c) for n, p, c in DANGER]
 WORDS = {"one": 1, "two": 2, "three": 3, "five": 5, "nine": 9, "eighteen": 18, "twenty-four": 24, "thirty-six": 36, "four": 4, "six": 6, "seven": 7, "ten": 10, "twelve": 12, "fourteen": 14, "fifteen": 15,
          "thirty": 30, "forty-five": 45, "sixty": 60, "ninety": 90}
-NOTICE = re.compile(r"(?<![\w-])(\d{1,3}|" + "|".join(WORDS) + r")\)?[\s-]+(?:calendar |business )?(days?|weeks?|months?)", re.I)
+NOTICE = re.compile(r"(?<![\w-])(\d{1,3}|" + "|".join(WORDS) + r")\)?[\s-]+(?:calendar |business |working )?(days?|weeks?|months?)", re.I)
 # Words around a length of time that say how long the contract runs, not how early the notice has to come.
-RUNS_AFTER = re.compile(r"^\W*(?:\w+\W+)?(?:periods?|terms?|renewals?|extensions?)\b", re.I)
+RUNS_AFTER = re.compile(r"^\W*(?:(?!notice\b)\w+\W+)?(?:periods?|terms?|renewals?|extensions?)\b", re.I)
 RUNS_BEFORE = re.compile(r"(?:\b(?:successive|additional|further|another|initial|subsequent|renew\w*(?: \w+)? for|extend\w*(?: \w+)? (?:for|by)|"
                          r"(?<!notice )(?:periods?|terms?) of)\s+(?:a |an |one |another )?(?:[\w-]+ \()?)$", re.I)
 
@@ -336,6 +336,11 @@ def notice_periods(t: str) -> list[re.Match]:
 
 def days_before(ends: date, m: re.Match) -> date:
     k, unit = WORDS.get(m[1].lower()) or int(m[1]), m[2].lower()[0]
+    if unit == "d" and re.search(r"business|working", m[0], re.I):  # Monday to Friday
+        while k:
+            ends -= timedelta(days=1)
+            k -= ends.weekday() < 5
+        return ends
     if unit != "m":
         return ends - timedelta(days=k * (7 if unit == "w" else 1))
     return month_steps(ends, -k)
@@ -1015,7 +1020,7 @@ def main(argv=None) -> int:
             print(f"\nCANCEL WINDOW  {names}, line {n}. Give --ends with the last day of the term to get the date.")
         else:
             last = min(days_before(ends, m) for m in found.values())
-            note = " Business days count differently: check." if "business" in names else ""
+            note = " Weekends are left out, public holidays are not: check." if re.search("business|working", names) else ""
             sure = "" if len(found) == 1 else f" NOT CLEAR: line {n} names {names}. This is the earliest reading."
             print(f"\nLAST DAY TO CANCEL  {say(last)} ({names} before {say(ends)}, line {n}). Put a reminder on "
                   f"{say(last - timedelta(days=30))}.{note}{sure}" + ("" if ends_given else f" The end is worked out from the start day and the length in line {guess[1]}.") + " Read the line yourself.")

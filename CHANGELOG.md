@@ -2,6 +2,11 @@
 
 All notable changes to Contracts manager are listed here. Versions follow semantic versioning.
 
+## v0.9.3
+
+- The last day to cancel is now right when a contract says "a 90 days notice period". Before, that length was skipped and another number in the clause, such as 14 days to pay, could be taken in its place.
+- A notice in business days now leaves the weekends out. Before, they were counted as calendar days, so the last day came out too late. "Working days" is now read too. Public holidays are still yours to check.
+
 ## v0.9.2
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.

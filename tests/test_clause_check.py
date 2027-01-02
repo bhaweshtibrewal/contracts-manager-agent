@@ -82,6 +82,18 @@ def test_two_possible_notices_give_the_earliest_and_say_so():
     assert "LAST DAY TO CANCEL  not clear" in out, out
 
 
+def test_a_notice_period_is_the_notice_and_not_the_term():
+    for words, want in (("a 90 days notice period. Invoices are due in 14 days.", "2 Oct 2026"), ("a three (3) months' notice period.", "30 Sep 2026")):
+        out = run("It renews for 12 months unless cancelled with " + words + FILL, "--ends", "2026-12-31")[1]
+        assert f"LAST DAY TO CANCEL  {want}" in out, out
+
+
+def test_business_days_leave_the_weekends_out():
+    for words in ("30 business days", "thirty (30) working days"):
+        out = run(f"It renews each year unless a party gives {words} notice before the end." + FILL, "--ends", "2026-12-31")[1]
+        assert "LAST DAY TO CANCEL  19 Nov 2026" in out and "public holidays" in out, out
+
+
 def test_nothing_read_is_never_fine():
     assert run("")[0] == 2 and run("a scan")[0] == 2 and run(b"%PDF-1.7", name="c.pdf")[0] == 2 and run(b"no zip", name="c.docx")[0] == 2
     assert cc.main(["/no/such.txt"]) == 2

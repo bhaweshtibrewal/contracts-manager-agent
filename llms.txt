@@ -5,7 +5,7 @@
 Contracts Manager Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/contracts-manager-agent. Apache-2.0. See NOTICE.
 Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
-Licence: Apache-2.0. Version: 0.9.2. The skill file is the source of truth for the workflow.
+Licence: Apache-2.0. Version: 0.9.3. The skill file is the source of truth for the workflow.
 
 No set-up: it works first, reads COMPANY.md and .crew/contracts-manager-agent.md when they are there and saves nothing without a yes.
 ## Use it with
