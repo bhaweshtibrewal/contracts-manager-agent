@@ -2,8 +2,7 @@
 
 Contracts Manager Agent is an open-source AI agent skill. Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/contracts-manager-agent. Apache-2.0. See NOTICE.
 
-This file gives the same workflow as `SKILL.md` to agents that do not read Claude Code skills (Codex, Cursor,
-Gemini, Aider and others). Point your agent at this file, or copy it into your project's agent instructions.
+This file gives the same workflow as `SKILL.md` to agents that do not load Agent Skills folders. Point your agent at this file, or copy it into your project's agent instructions.
 
 ## Role
 
