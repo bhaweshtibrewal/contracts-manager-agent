@@ -321,8 +321,8 @@ STARTS = re.compile(r"\b(?:starts?|begins?|commenc\w+|effective|from)\b.{0,30}?\
 CLAUSES = [(n, re.compile(p, re.I)) for n, p in CLAUSES]
 DANGER = [(n, re.compile(p, re.I), c) for n, p, c in DANGER]
 WORDS = {"one": 1, "two": 2, "three": 3, "five": 5, "nine": 9, "eighteen": 18, "twenty-four": 24, "thirty-six": 36, "four": 4, "six": 6, "seven": 7, "ten": 10, "twelve": 12, "fourteen": 14, "fifteen": 15,
-         "thirty": 30, "forty-five": 45, "sixty": 60, "ninety": 90}
-NOTICE = re.compile(r"(?<![\w-])(\d{1,3}|" + "|".join(WORDS) + r")\)?[\s-]+(?:calendar |business |working )?(days?|weeks?|months?)", re.I)
+         "thirty": 30, "forty-five": 45, "sixty": 60, "eighty": 80, "ninety": 90}
+NOTICE = re.compile(r"(?<![\w-])(\d{1,3}|(?a:(?:a|one|two)[\s-]+hundred(?:(?:[\s-]+and)?[\s-]+(?:" + "|".join(WORDS) + r"))?)|(?<!hundred[\s-])(?<!hundred and )(?a:" + "|".join(WORDS) + r"))\)?[\s-]+(?:calendar |business |working )?(days?|weeks?|months?)", re.I)
 # Words around a length of time that say how long the contract runs, not how early the notice has to come.
 RUNS_AFTER = re.compile(r"^\W*(?:(?!notice\b)\w+\W+)?(?:periods?|terms?|renewals?|extensions?)\b", re.I)
 RUNS_BEFORE = re.compile(r"(?:\b(?:successive|additional|further|another|initial|subsequent|renew\w*(?: \w+)? for|extend\w*(?: \w+)? (?:for|by)|"
@@ -335,7 +335,10 @@ def notice_periods(t: str) -> list[re.Match]:
 
 
 def days_before(ends: date, m: re.Match) -> date:
-    k, unit = WORDS.get(m[1].lower()) or int(m[1]), m[2].lower()[0]
+    unit = m[2].lower()[0]
+    hundreds, _, rest = m[1].lower().rpartition("hundred")  # "one hundred and ninety" is 190
+    rest = re.sub(r"^(?:[\s-]+and)?[\s-]+", "", rest)
+    k = int(rest) if rest.isdigit() else (200 if "two" in hundreds else 100 if hundreds else 0) + (WORDS[rest] if rest else 0)
     if unit == "d" and re.search(r"business|working", m[0], re.I):  # Monday to Friday
         while k:
             ends -= timedelta(days=1)

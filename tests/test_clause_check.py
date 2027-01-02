@@ -94,6 +94,23 @@ def test_business_days_leave_the_weekends_out():
         assert "LAST DAY TO CANCEL  19 Nov 2026" in out and "public holidays" in out, out
 
 
+def test_a_notice_of_more_than_a_hundred_days_in_words():
+    for words in ("one hundred ninety days", "one hundred and ninety days", "one hundred and ninety (190) days"):
+        out = run(f"It renews each year unless a party gives {words} notice before the end. Invoices are due in 14 days." + FILL, "--ends", "2026-12-31")[1]
+        assert "LAST DAY TO CANCEL  24 Jun 2026" in out, out
+    out = run("It renews each year unless a party gives one hundred eighty days notice before the end." + FILL, "--ends", "2026-12-31")[1]
+    assert "LAST DAY TO CANCEL  4 Jul 2026" in out, out
+
+
+def test_a_number_it_can_not_read_in_full_is_never_read_in_part():
+    for words in ("three hundred eighty days", "four hundred and ninety days", "four-hundred ninety days", "three hundred  eighty days", "s\u0131xty days", "one hundred s\u0131xty days"):
+        out = run(f"It renews each year unless a party gives {words} notice before the end." + FILL, "--ends", "2026-12-31")[1]
+        assert "LAST DAY TO CANCEL  not clear" in out, (words, out)
+    for words in ("one-hundred eighty days", "one hundred and eighty days", "ONE HUNDRED EIGHTY DAYS"):
+        out = run(f"It renews each year unless a party gives {words} notice before the end." + FILL, "--ends", "2026-12-31")[1]
+        assert "LAST DAY TO CANCEL  4 Jul 2026" in out, (words, out)
+
+
 def test_nothing_read_is_never_fine():
     assert run("")[0] == 2 and run("a scan")[0] == 2 and run(b"%PDF-1.7", name="c.pdf")[0] == 2 and run(b"no zip", name="c.docx")[0] == 2
     assert cc.main(["/no/such.txt"]) == 2

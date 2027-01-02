@@ -6,6 +6,7 @@ All notable changes to Contracts manager are listed here. Versions follow semant
 
 - The last day to cancel is now right when a contract says "a 90 days notice period". Before, that length was skipped and another number in the clause, such as 14 days to pay, could be taken in its place.
 - A notice in business days now leaves the weekends out. Before, they were counted as calendar days, so the last day came out too late. "Working days" is now read too. Public holidays are still yours to check.
+- A notice of more than a hundred days written in words is now read in full, up to two hundred and ninety. Before, "one hundred ninety days" was read as 90 and the last day came out 100 days too late. A number it cannot read in full is called not clear.
 
 ## v0.9.2
 
